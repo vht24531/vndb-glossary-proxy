@@ -26,6 +26,7 @@ def store(tmp_path):
 async def upstream(aiohttp_server):
     """Records requests; streams SSE when asked to."""
     seen: list[dict] = []
+    state = {"reply": "Good morning"}
 
     async def chat(request):
         body = await request.json()
@@ -33,14 +34,16 @@ async def upstream(aiohttp_server):
         if body.get("stream"):
             resp = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
             await resp.prepare(request)
-            for word in ("Good ", "morning"):
+            words = state["reply"].split(" ")
+            for i, word in enumerate(words):
+                word = word + (" " if i < len(words) - 1 else "")
                 chunk = {"choices": [{"delta": {"content": word}}]}
                 await resp.write(f"data: {json.dumps(chunk)}\n\n".encode())
             await resp.write(b"data: [DONE]\n\n")
             await resp.write_eof()
             return resp
         return web.json_response(
-            {"choices": [{"message": {"role": "assistant", "content": "Good morning"}}]}
+            {"choices": [{"message": {"role": "assistant", "content": state["reply"]}}]}
         )
 
     async def models(request):
@@ -52,6 +55,8 @@ async def upstream(aiohttp_server):
     app.router.add_get("/v1/models", models)
     server = await aiohttp_server(app)
     server.seen = seen
+
+    server.state = state
     return server
 
 
@@ -106,6 +111,45 @@ async def test_plamo_format(make_client, upstream):
     assert "<|plamo:msg|>鈴ちゃん<|plamo:tag|>output" in prompt  # history kept
     assert prompt.endswith("<|plamo:val|>en<|plamo:msg|>")
     assert sent["stop"] == ["\n\n", "<|plamo:tag|>", "<|plamo:bos|>"]
+
+
+async def test_fix_pronouns_json(make_client, upstream):
+    client = await make_client("v48121", format="plamo", fix_pronouns=True)
+    upstream.state["reply"] = "Saying that, he saluted."
+    body = chat_body(
+        "そう言って、敬礼した。", history=[("笑留が部屋に入ってきた。", "Emiru entered.")]
+    )
+    r = await client.post("/v1/chat/completions", json=body)
+    assert (await r.json())["choices"][0]["message"]["content"] == "Saying that, she saluted."
+
+
+async def test_fix_pronouns_stream(make_client, upstream):
+    client = await make_client("v48121", format="plamo", fix_pronouns=True)
+    upstream.state["reply"] = "Saying that, he saluted."
+    body = chat_body(
+        "そう言って、敬礼した。",
+        history=[("笑留が部屋に入ってきた。", "Emiru entered.")],
+        stream=True,
+    )
+    r = await client.post("/v1/chat/completions", json=body)
+    text = await r.text()
+    joined = "".join(
+        json.loads(ln[6:])["choices"][0]["delta"].get("content", "")
+        for ln in text.splitlines()
+        if ln.startswith("data: {")
+    )
+    assert joined == "Saying that, she saluted."
+    assert text.rstrip().endswith("data: [DONE]")
+
+
+async def test_fix_pronouns_off_by_default(make_client, upstream):
+    client = await make_client("v48121", format="plamo")
+    upstream.state["reply"] = "Saying that, he saluted."
+    body = chat_body(
+        "そう言って、敬礼した。", history=[("笑留が部屋に入ってきた。", "Emiru entered.")]
+    )
+    r = await client.post("/v1/chat/completions", json=body)
+    assert (await r.json())["choices"][0]["message"]["content"] == "Saying that, he saluted."
 
 
 async def test_plamo_preview(make_client):

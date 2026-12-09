@@ -111,6 +111,7 @@ vgp list                     # cached VNs
 | `--mode` | `replace` | `replace`: use vgp's translation prompt instead of the client's. `append`: keep the client's system prompt and add only the glossary |
 | `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: native PFML3 prompt for PLaMo 3 Translate (see below) |
 | `--target-lang` | `en` | target language for `--format plamo` |
+| `--fix-pronouns` | off | swap he/she in replies when the line's named characters share one gender (see PLaMo section) |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
 | `--memory` | `5` | keep characters mentioned in the last N lines in the glossary (dialogue after a name usually has no name in it) |
 | `--spoilers` | `0` | `0` hides spoiler-tagged data, `1` minor spoilers, `2` everything (true genders included) |
@@ -134,7 +135,26 @@ vgp serve --vn v48121 --format plamo          # LM Studio with PLaMo loaded
 vgp show v48121 "灯ちゃん、こっちにおいで。" --format plamo   # see the PFML3 prompt
 ```
 
-Tested with PLaMo 3 Translate 2B (llama.cpp) and 8B (LM Studio): the glossary fixed misread names (8B direct: 笑留 "Warau", 灯ちゃん "Tomo-chan", 布忍さん "Bushin"; through the proxy: Emiru, Akari-chan, Nunose-san) and left ordinary words alone (灯を消して is still "turn off the light"). Pronouns in lines without a subject are **not** fixed: on both sizes, "笑留が部屋に入ってきた。" → "そう言って、敬礼した。" still gives "he saluted". Use a chat model (default `--format openai`) if that matters more than raw translation quality. Use `--target-lang` for languages other than English.
+Tested with PLaMo 3 Translate 2B (llama.cpp) and 8B (LM Studio): the glossary fixed misread names (8B direct: 笑留 "Warau", 灯ちゃん "Tomo-chan", 布忍さん "Bushin"; through the proxy: Emiru, Akari-chan, Nunose-san) and left ordinary words alone (灯を消して is still "turn off the light"). Use `--target-lang` for languages other than English.
+
+### Pronouns: `--fix-pronouns`
+
+Japanese drops subjects, and PLaMo then guesses "he". It ignores gender hints in its context and glossary fields (tested on 2B and 8B), so the proxy fixes the reply instead:
+
+```bash
+vgp serve --vn v48121 --format plamo --fix-pronouns
+```
+
+Before calling the model, the proxy looks at the current line and the 2 previous source lines. If the only characters named there share one gender, and nobody else is mentioned (父, 店員, 男, ...), and the current line has no explicit 彼/彼女, it swaps wrong-gender English pronouns in the reply (he/him/his/himself ↔ she/her/herself). Otherwise the reply is untouched. It also leaves replies alone that already mention both a he and a she.
+
+| Context → line | PLaMo | with `--fix-pronouns` |
+|---|---|---|
+| 笑留が部屋に入ってきた。→ そう言って、敬礼した。 | he saluted | **she** saluted |
+| 伊織は窓の外を見ていた。→ 「行くぞ」と言って、立ち上がった。 | he said | **she** said |
+| 精治が部屋に入ってきた。→ そう言って、微笑んだ。 | he smiled | he smiled |
+| 笑留と精治が話している。→ そう言って、笑った。 | (two people: not touched) | |
+
+Limits: it can be wrong when the subject is someone unnamed it can't see (e.g. a male narrator described in third person right after a female character is named). With this flag on, streamed replies arrive in one piece instead of word by word (a one-line PLaMo reply takes ~0.5 s, so in practice you won't notice). Works with `--format openai` too.
 
 ## Custom terms
 

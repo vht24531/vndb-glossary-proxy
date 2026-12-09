@@ -93,6 +93,7 @@ def cmd_serve(args) -> int:
         mode=args.mode,
         format=args.format,
         target_lang=args.target_lang,
+        fix_pronouns=args.fix_pronouns,
         spoilers=args.spoilers,
         memory=args.memory,
         traits=not args.no_traits,
@@ -150,6 +151,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument(
         "--target-lang", default="en", help="target language code for --format plamo (default en)"
+    )
+    s.add_argument(
+        "--fix-pronouns",
+        action="store_true",
+        help="swap he/she in replies when the line's only named characters share a gender "
+        "(for models that ignore gender hints, e.g. PLaMo). Disables live streaming.",
     )
     s.add_argument("--prompt-file", help="custom base prompt (replaces the built-in one)")
     s.add_argument(

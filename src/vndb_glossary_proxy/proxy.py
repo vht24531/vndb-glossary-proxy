@@ -5,13 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import time
 from dataclasses import dataclass, field
 
 import aiohttp
 from aiohttp import web
 
-from . import plamo, vndb
+from . import plamo, pronouns, vndb
 from .glossary import Glossary, render_selection
 from .prompt import BASE_PROMPT, build_system_prompt
 from .store import Store
@@ -43,6 +44,7 @@ class Settings:
     mode: str = "replace"  # replace | append
     format: str = "openai"  # openai | plamo
     target_lang: str = "en"
+    fix_pronouns: bool = False  # rewrite he/she in replies (see pronouns.py)
     spoilers: int = 0
     memory: int = 5
     traits: bool = True
@@ -101,13 +103,17 @@ def _select(state: State, user_turns: list[str]):
     return sel
 
 
-def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str]]:
+def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], str | None]:
     """Turn a chat request into a single PFML3 prompt for PLaMo 3 Translate."""
     s = state.settings
     history, current = plamo.split_turns(body["messages"], message_text)
     pairs: list[tuple[str, str]] = []
     context = ""
     names: list[str] = []
+    fix = None
+    if state.glossary is not None and current and s.fix_pronouns:
+        fix, why = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
+        log.debug("pronoun fix: %s (%s)", fix, why)
     if state.glossary is not None and current:
         turns = [src for src, _ in history] + [current]
         sel = _select(state, turns)
@@ -123,15 +129,15 @@ def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str]]:
     body["stop"] = stop + [t for t in plamo.STOP if t not in stop]
     if s.model:
         body["model"] = s.model
-    return body, names
+    return body, names, fix
 
 
-def rewrite_body(body: dict, state: State) -> tuple[dict, list[str]]:
-    """Return the request body with our system prompt, plus matched names."""
+def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]:
+    """Return (request body with our prompt, matched names, pronoun fix 'm'/'f'/None)."""
     s = state.settings
     messages = body.get("messages")
     if not isinstance(messages, list):
-        return body, []
+        return body, [], None
     if s.format == "plamo":
         return rewrite_body_plamo(body, state)
     client_system = "\n\n".join(message_text(m) for m in messages if m.get("role") == "system")
@@ -145,12 +151,18 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str]]:
         block = render_selection(sel, s.traits)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
 
+    fix = None
+    if state.glossary is not None and s.fix_pronouns:
+        turns = [message_text(m) for m in rest if m.get("role") == "user"]
+        if turns:
+            fix, _ = pronouns.plan_fix(state.glossary, turns[-1], turns[:-1])
+
     system = build_system_prompt(s.base_prompt, block, client_system or None, s.mode)
     body = dict(body)
     body["messages"] = [{"role": "system", "content": system}] + rest
     if s.model:
         body["model"] = s.model
-    return body, names
+    return body, names, fix
 
 
 def upstream_headers(request: web.Request, settings: Settings) -> dict:
@@ -170,7 +182,9 @@ STATE = web.AppKey("state", State)
 SESSION = web.AppKey("session", aiohttp.ClientSession)
 
 
-async def _forward(request: web.Request, path: str, data: bytes | None) -> web.StreamResponse:
+async def _forward(
+    request: web.Request, path: str, data: bytes | None, fix: str | None = None
+) -> web.StreamResponse:
     state, session = request.app[STATE], request.app[SESSION]
     url = state.settings.upstream.rstrip("/") + path
     if request.query_string:
@@ -184,6 +198,13 @@ async def _forward(request: web.Request, path: str, data: bytes | None) -> web.S
         return web.json_response(
             {"error": {"message": f"upstream unreachable: {e}", "type": "proxy_error"}}, status=502
         )
+    if fix and up.status == 200:
+        try:
+            raw = await up.read()
+        finally:
+            up.release()
+        fixed = fix_response(raw, fix, up.headers.get("Content-Type", ""))
+        return web.Response(status=200, body=fixed, headers=response_headers(up))
     resp = web.StreamResponse(status=up.status, headers=response_headers(up))
     await resp.prepare(request)
     try:
@@ -199,6 +220,51 @@ async def _forward(request: web.Request, path: str, data: bytes | None) -> web.S
     return resp
 
 
+def fix_response(raw: bytes, gender: str, content_type: str) -> bytes:
+    """Apply the pronoun fix to a complete chat completion (JSON or SSE)."""
+    text = raw.decode("utf-8", "replace")
+    if "text/event-stream" in content_type or text.lstrip().startswith("data:"):
+        events = []
+        for block in re.split(r"\r?\n\r?\n", text):
+            data = "\n".join(ln[5:].lstrip() for ln in block.splitlines() if ln.startswith("data:"))
+            if data:
+                events.append(data)
+        parsed = []
+        full = ""
+        for ev in events:
+            try:
+                obj = json.loads(ev)
+            except json.JSONDecodeError:
+                parsed.append(ev)
+                continue
+            for ch in obj.get("choices") or []:
+                full += (ch.get("delta") or {}).get("content") or ""
+            parsed.append(obj)
+        new = pronouns.apply_fix(full, gender)
+        if new == full:
+            return raw
+        out, placed = [], False
+        for obj in parsed:
+            if isinstance(obj, dict):
+                for ch in obj.get("choices") or []:
+                    delta = ch.get("delta") or {}
+                    if delta.get("content"):
+                        delta["content"] = "" if placed else new
+                        placed = True
+                obj = json.dumps(obj, ensure_ascii=False)
+            out.append(f"data: {obj}\n\n")
+        return "".join(out).encode("utf-8")
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        return raw
+    for ch in obj.get("choices") or []:
+        msg = ch.get("message") or {}
+        if isinstance(msg.get("content"), str):
+            msg["content"] = pronouns.apply_fix(msg["content"], gender)
+    return json.dumps(obj, ensure_ascii=False).encode("utf-8")
+
+
 async def handle_chat(request: web.Request) -> web.StreamResponse:
     state = request.app[STATE]
     raw = await request.read()
@@ -208,16 +274,19 @@ async def handle_chat(request: web.Request) -> web.StreamResponse:
         return web.json_response({"error": {"message": "invalid JSON"}}, status=400)
     state.stats["requests"] += 1
     t0 = time.monotonic()
-    body, names = rewrite_body(body, state)
+    body, names, fix = rewrite_body(body, state)
     if state.glossary is not None:
         state.stats["injected"] += 1
     log.info(
-        "chat -> %s | glossary: %s", body.get("model", "?"), ", ".join(names) if names else "-"
+        "chat -> %s | glossary: %s%s",
+        body.get("model", "?"),
+        ", ".join(names) if names else "-",
+        f" | pronouns: {'she' if fix == 'f' else 'he'}" if fix else "",
     )
     if state.settings.debug:
         log.debug("request body:\n%s", json.dumps(body, ensure_ascii=False, indent=2))
     resp = await _forward(
-        request, "/chat/completions", json.dumps(body, ensure_ascii=False).encode("utf-8")
+        request, "/chat/completions", json.dumps(body, ensure_ascii=False).encode("utf-8"), fix
     )
     log.debug("done in %.2fs", time.monotonic() - t0)
     return resp
@@ -242,6 +311,7 @@ def _status(state: State) -> dict:
         "model_override": s.model,
         "mode": s.mode,
         "format": s.format,
+        "fix_pronouns": s.fix_pronouns,
         "spoilers": s.spoilers,
         **state.stats,
     }
