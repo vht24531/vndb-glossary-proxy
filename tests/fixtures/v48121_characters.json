@@ -1,0 +1,4161 @@
+{
+ "more": false,
+ "results": [
+  {
+   "aliases": [],
+   "gender": [
+    "m",
+    "m"
+   ],
+   "id": "c23078",
+   "name": "Kaidou Seiji",
+   "original": "海堂 精治",
+   "sex": [
+    "m",
+    "m"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i53",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i101",
+     "name": "Cunnilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i102",
+     "name": "Sixty-nine",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i157",
+     "name": "Necktie",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i239",
+     "name": "Pretending",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i256",
+     "name": "Planning",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i260",
+     "name": "Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i414",
+     "name": "Blackmail",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i423",
+     "name": "Sexual Sadism",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i568",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i680",
+     "name": "Bondage Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1193",
+     "name": "Sex in Front of an Audience",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i1476",
+     "name": "Drugging",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1499",
+     "name": "Spit-roast",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1551",
+     "name": "Nipple Sucking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1595",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1597",
+     "name": "Anal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1627",
+     "name": "Boobjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1629",
+     "name": "Twin Boobjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1635",
+     "name": "Anilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1637",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1638",
+     "name": "Twin Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1647",
+     "name": "Anal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1653",
+     "name": "Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1689",
+     "name": "Cowgirl",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1691",
+     "name": "Sitting Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1692",
+     "name": "Doggy Style",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1693",
+     "name": "Quickie Fix",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1695",
+     "name": "Reverse Missionary",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1696",
+     "name": "Piledriver",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1698",
+     "name": "Standing Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1831",
+     "name": "Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1956",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2227",
+     "name": "Pissing on Others",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2490",
+     "name": "Spanking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2616",
+     "name": "Sex on Toilet",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2967",
+     "name": "Group Sex of One Male and Several Females",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2981",
+     "name": "Hair Pulling (Sexual)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i3164",
+     "name": "French Kiss",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v1007",
+     "role": "main",
+     "spoiler": 0
+    },
+    {
+     "id": "v6573",
+     "role": "main",
+     "spoiler": 0
+    },
+    {
+     "id": "v7337",
+     "role": "main",
+     "spoiler": 0
+    },
+    {
+     "id": "v48121",
+     "role": "main",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135295",
+   "name": "Hoshida Hime",
+   "original": "星田 姫",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i22",
+     "name": "Long",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i53",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i55",
+     "name": "Slim",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i62",
+     "name": "School Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i78",
+     "name": "Student",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i97",
+     "name": "Standing Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i145",
+     "name": "Earrings",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i160",
+     "name": "Shirt",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i172",
+     "name": "Skirt",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i258",
+     "name": "Bullying",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i403",
+     "name": "Lesbian Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i427",
+     "name": "Torture",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i821",
+     "name": "Serious",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i925",
+     "name": "Bukkake",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i945",
+     "name": "Deepthroat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i971",
+     "name": "Bracelet",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i994",
+     "name": "Part-time Worker",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i1091",
+     "name": "Parted to Side",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1104",
+     "name": "Outdoor Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1168",
+     "name": "Enema",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1169",
+     "name": "Scat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1194",
+     "name": "Handcuffed Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1272",
+     "name": "Ankle Socks",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1327",
+     "name": "Quickie Fix",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1334",
+     "name": "Stylish",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1358",
+     "name": "Non-consensual Porn Acting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1475",
+     "name": "Being Drugged",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1494",
+     "name": "Closet Pervert",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1528",
+     "name": "Obedient",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1595",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1645",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1676",
+     "name": "Whipping (BDSM)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1756",
+     "name": "Charismatic",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1831",
+     "name": "Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1949",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2358",
+     "name": "Bondage Mask",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3154",
+     "name": "Medium Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i3328",
+     "name": "Switch",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i3378",
+     "name": "Loose Necktie",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3538",
+     "name": "Internal Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3545",
+     "name": "Vaginal + Anal Penetration",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3561",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135296",
+   "name": "Ozaki Yukari",
+   "original": "尾崎 由香利",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i25",
+     "name": "Curtained",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i26",
+     "name": "Shoulder-length",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i110",
+     "name": "Blue",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i160",
+     "name": "Shirt",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i161",
+     "name": "Cardigan",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i172",
+     "name": "Skirt",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i184",
+     "name": "Pantyhose",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i269",
+     "name": "Molesting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i358",
+     "name": "Teacher",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i401",
+     "name": "Torture",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i403",
+     "name": "Lesbian Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i515",
+     "name": "Kind",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i830",
+     "name": "Strap-on Dildo",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i925",
+     "name": "Bukkake",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i945",
+     "name": "Deepthroat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i1003",
+     "name": "Lactation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1080",
+     "name": "Mouth Gag",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i1091",
+     "name": "Parted to Side",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1104",
+     "name": "Outdoor Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1163",
+     "name": "Androphobia",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1168",
+     "name": "Enema",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1169",
+     "name": "Scat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1265",
+     "name": "Twin Boobjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1475",
+     "name": "Being Drugged",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1630",
+     "name": "Nipple Sucking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1636",
+     "name": "Cunnilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1643",
+     "name": "Bondage Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1645",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i2297",
+     "name": "Nipple Piercing",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2358",
+     "name": "Bondage Mask",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2381",
+     "name": "Milking (Sexual)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2472",
+     "name": "Erotic Massage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2935",
+     "name": "Manipulation",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3156",
+     "name": "Huge Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i3265",
+     "name": "Gloomy",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3365",
+     "name": "Vaginal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3366",
+     "name": "Anal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3372",
+     "name": "Vibrator",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3538",
+     "name": "Internal Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3545",
+     "name": "Vaginal + Anal Penetration",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i3965",
+     "name": "Anal Liquid Expulsion",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135297",
+   "name": "Tamatsukuri Kaguya",
+   "original": "玉造 輝夜",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i5",
+     "name": "Blond",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i29",
+     "name": "Short",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i53",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i74",
+     "name": "Proactive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i78",
+     "name": "Student",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i158",
+     "name": "Necklace",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i163",
+     "name": "Vest",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i193",
+     "name": "Bandages",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i268",
+     "name": "Bullying",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i290",
+     "name": "Daughter",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i401",
+     "name": "Torture",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i403",
+     "name": "Lesbian Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i456",
+     "name": "Sandals",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i469",
+     "name": "Short-tempered",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i515",
+     "name": "Kind",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i534",
+     "name": "Rude",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i574",
+     "name": "Headscarf",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i749",
+     "name": "Blindfold",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i840",
+     "name": "Sexual Harassment",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i945",
+     "name": "Deepthroat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i971",
+     "name": "Bracelet",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1065",
+     "name": "Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1080",
+     "name": "Mouth Gag",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1082",
+     "name": "Latex",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i1130",
+     "name": "Bondage",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1194",
+     "name": "Handcuffed Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1197",
+     "name": "School Swimsuit",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1366",
+     "name": "Drunk Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1370",
+     "name": "Petplay",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i1434",
+     "name": "Tanned",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1509",
+     "name": "Blunt",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1568",
+     "name": "Choker",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1630",
+     "name": "Nipple Sucking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1636",
+     "name": "Cunnilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1645",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1727",
+     "name": "Ojousama",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1730",
+     "name": "Asphyxia",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1992",
+     "name": "Armpit Licking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2130",
+     "name": "Short Shorts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2166",
+     "name": "Vaginal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2226",
+     "name": "Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i2297",
+     "name": "Nipple Piercing",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i2443",
+     "name": "Cheerful",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2676",
+     "name": "Drowning Torture",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2687",
+     "name": "Erotic Beating (Non-Consensual)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2987",
+     "name": "Anal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2996",
+     "name": "Leather Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3003",
+     "name": "Vaginal + Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i3021",
+     "name": "Latex Thigh-high Boots",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i3045",
+     "name": "Kimono Jacket",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3154",
+     "name": "Medium Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3365",
+     "name": "Vaginal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3366",
+     "name": "Anal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3372",
+     "name": "Vibrator",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135298",
+   "name": "Nunose Akari",
+   "original": "布忍 灯",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i4",
+     "name": "Black",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i29",
+     "name": "Short",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i110",
+     "name": "Blue",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i118",
+     "name": "Kid",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i137",
+     "name": "Dress",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i277",
+     "name": "Child Abuse",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i290",
+     "name": "Daughter",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i628",
+     "name": "Naive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i879",
+     "name": "Sex in Public Places",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1053",
+     "name": "Mischievous",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1065",
+     "name": "Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1137",
+     "name": "Vaginal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1168",
+     "name": "Enema",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1169",
+     "name": "Scat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1194",
+     "name": "Handcuffed Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1272",
+     "name": "Ankle Socks",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1431",
+     "name": "Strangulation Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1463",
+     "name": "String Ribbon Tie",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1528",
+     "name": "Obedient",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1582",
+     "name": "Sundress",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1630",
+     "name": "Nipple Sucking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1645",
+     "name": "Vaginal Fingering",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1826",
+     "name": "Bathroom Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1832",
+     "name": "Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2166",
+     "name": "Vaginal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i2297",
+     "name": "Nipple Piercing",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2358",
+     "name": "Bondage Mask",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2687",
+     "name": "Erotic Beating (Non-Consensual)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2987",
+     "name": "Anal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3153",
+     "name": "Small Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3365",
+     "name": "Vaginal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i3441",
+     "name": "Child Trafficking",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3545",
+     "name": "Vaginal + Anal Penetration",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135300",
+   "name": "Kumatori Emiru",
+   "original": "熊取 笑留",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i4",
+     "name": "Black",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i25",
+     "name": "Curtained",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i26",
+     "name": "Shoulder-length",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i97",
+     "name": "Standing Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i114",
+     "name": "Violet",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i122",
+     "name": "Muscular",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i169",
+     "name": "Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i184",
+     "name": "Pantyhose",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Items",
+     "id": "i212",
+     "name": "Handgun",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i382",
+     "name": "Bodyguard",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i392",
+     "name": "Soldier",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i431",
+     "name": "Honorable",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i539",
+     "name": "Military Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i549",
+     "name": "Dog Tags",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i628",
+     "name": "Naive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Items",
+     "id": "i672",
+     "name": "Club",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i818",
+     "name": "Loyal",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i822",
+     "name": "Honest",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i830",
+     "name": "Strap-on Dildo",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i925",
+     "name": "Bukkake",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i945",
+     "name": "Deepthroat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1048",
+     "name": "Hair Tie",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1065",
+     "name": "Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1168",
+     "name": "Enema",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1169",
+     "name": "Scat",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1194",
+     "name": "Handcuffed Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1366",
+     "name": "Drunk Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1475",
+     "name": "Being Drugged",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1526",
+     "name": "Double-ended Dildo",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1533",
+     "name": "Corporal",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1636",
+     "name": "Cunnilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1657",
+     "name": "Strangulation Sex",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1676",
+     "name": "Whipping (BDSM)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1767",
+     "name": "Magic Wand",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1826",
+     "name": "Bathroom Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1945",
+     "name": "Trampling",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i2198",
+     "name": "Working Out",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i2297",
+     "name": "Nipple Piercing",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2358",
+     "name": "Bondage Mask",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i2382",
+     "name": "Braided Bun",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2666",
+     "name": "Military Camouflage",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2676",
+     "name": "Drowning Torture",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2687",
+     "name": "Erotic Beating (Non-Consensual)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i2714",
+     "name": "Low Alcohol Tolerance",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2935",
+     "name": "Manipulation",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2987",
+     "name": "Anal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3155",
+     "name": "Big Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3347",
+     "name": "Tall",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3365",
+     "name": "Vaginal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3366",
+     "name": "Anal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i3551",
+     "name": "Falling to Evil (sexual)",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3561",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3592",
+     "name": "Breast Torture",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i3609",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i3918",
+     "name": "Interrogation",
+     "sexual": false,
+     "spoiler": 1
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135301",
+   "name": "Kumeda Iori",
+   "original": "久米田 伊織",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i9",
+     "name": "Violet",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i29",
+     "name": "Short",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i53",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i74",
+     "name": "Proactive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i97",
+     "name": "Standing Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i104",
+     "name": "Virgin Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i134",
+     "name": "Coat",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i146",
+     "name": "Glasses",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i156",
+     "name": "Scarf",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i169",
+     "name": "Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i184",
+     "name": "Pantyhose",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i466",
+     "name": "Cautious",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i475",
+     "name": "Confinement",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i484",
+     "name": "Pregnancy",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i563",
+     "name": "Secretary",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i716",
+     "name": "Smart",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i840",
+     "name": "Sexual Harassment",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i931",
+     "name": "Bra",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1063",
+     "name": "Skirt Suit",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1065",
+     "name": "Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1087",
+     "name": "Sexual Submissive",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1104",
+     "name": "Outdoor Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1113",
+     "name": "Female Ejaculation",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1137",
+     "name": "Vaginal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1168",
+     "name": "Enema",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1169",
+     "name": "Scat",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1194",
+     "name": "Handcuffed Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1327",
+     "name": "Quickie Fix",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1475",
+     "name": "Being Drugged",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1630",
+     "name": "Nipple Sucking",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1636",
+     "name": "Cunnilingus",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1643",
+     "name": "Bondage Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1721",
+     "name": "Anal Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1827",
+     "name": "Discreet Sex",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1831",
+     "name": "Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1832",
+     "name": "Anal Fisting",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1893",
+     "name": "Sex while Being Pregnant",
+     "sexual": true,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2166",
+     "name": "Vaginal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2616",
+     "name": "Sex on Toilet",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2935",
+     "name": "Manipulation",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2987",
+     "name": "Anal Gaping",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2998",
+     "name": "Metal Bondage",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3005",
+     "name": "Gang Bang",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3010",
+     "name": "Vaginal + Anal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i3141",
+     "name": "High Heeled Shoes",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3154",
+     "name": "Medium Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3155",
+     "name": "Big Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3365",
+     "name": "Vaginal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3366",
+     "name": "Anal Object Insertion",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3538",
+     "name": "Internal Pissing",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3561",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i3904",
+     "name": "Adaptable",
+     "sexual": false,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "primary",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c135302",
+   "name": "Ougimachi Shouko",
+   "original": "扇町 翔子",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i4",
+     "name": "Black",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i22",
+     "name": "Long",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i55",
+     "name": "Slim",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i156",
+     "name": "Scarf",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i169",
+     "name": "Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i431",
+     "name": "Honorable",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i830",
+     "name": "Strap-on Dildo",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i968",
+     "name": "Blunt Bangs",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1318",
+     "name": "Criminal Accomplice",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1408",
+     "name": "Watashi",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3154",
+     "name": "Medium Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3561",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i3860",
+     "name": "Henchman",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i3898",
+     "name": "Organised Corruption",
+     "sexual": false,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "side",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "m",
+    "m"
+   ],
+   "id": "c135303",
+   "name": "Takatsuki Yuujirou",
+   "original": "高槻 裕次郎",
+   "sex": [
+    "m",
+    "m"
+   ],
+   "traits": [
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i120",
+     "name": "Adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i127",
+     "name": "Olive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i154",
+     "name": "Secretive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i157",
+     "name": "Necktie",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i260",
+     "name": "Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i818",
+     "name": "Loyal",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1318",
+     "name": "Criminal Accomplice",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i2935",
+     "name": "Manipulation",
+     "sexual": false,
+     "spoiler": 1
+    },
+    {
+     "group_name": "Body",
+     "id": "i3347",
+     "name": "Tall",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i3860",
+     "name": "Henchman",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i3898",
+     "name": "Organised Corruption",
+     "sexual": false,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v1007",
+     "role": "appears",
+     "spoiler": 0
+    },
+    {
+     "id": "v6573",
+     "role": "appears",
+     "spoiler": 0
+    },
+    {
+     "id": "v7337",
+     "role": "appears",
+     "spoiler": 0
+    },
+    {
+     "id": "v48121",
+     "role": "appears",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c138748",
+   "name": "Yotsubashi Risa",
+   "original": "四橋 理沙",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i26",
+     "name": "Shoulder-length",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i100",
+     "name": "Blowjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i112",
+     "name": "Green",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i184",
+     "name": "Pantyhose",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i258",
+     "name": "Bullying",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i261",
+     "name": "Drug Abuse",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i280",
+     "name": "Gang Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i333",
+     "name": "Medical Doctor",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i403",
+     "name": "Lesbian Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i427",
+     "name": "Torture",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i497",
+     "name": "Lab Coat",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Items",
+     "id": "i786",
+     "name": "Hypodermic Needle",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i830",
+     "name": "Strap-on Dildo",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i838",
+     "name": "Sexual Harassment",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i864",
+     "name": "Confident",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i945",
+     "name": "Deepthroat",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i946",
+     "name": "Ahegao",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1265",
+     "name": "Twin Boobjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1281",
+     "name": "Name Tag",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1318",
+     "name": "Criminal Accomplice",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1475",
+     "name": "Being Drugged",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i1476",
+     "name": "Drugging",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1526",
+     "name": "Double-ended Dildo",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i1528",
+     "name": "Obedient",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1657",
+     "name": "Strangulation Sex",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i1662",
+     "name": "Clamps (BDSM)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i1730",
+     "name": "Asphyxia",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1823",
+     "name": "Sex in a Vehicle",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1825",
+     "name": "Latex Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1948",
+     "name": "Creampie Eating",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i2169",
+     "name": "Double Penetration (Group Sex)",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i2465",
+     "name": "Slave Collar",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3156",
+     "name": "Huge Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i3174",
+     "name": "Pre-Story Virginity Loss to Protagonist",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i3328",
+     "name": "Switch",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3561",
+     "name": "Lesbian Rape",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of (Sexual)",
+     "id": "i3592",
+     "name": "Breast Torture",
+     "sexual": true,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "side",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c138749",
+   "name": "Gamou Hitomi",
+   "original": "蒲生 仁美",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i18",
+     "name": "Ponytail",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i22",
+     "name": "Long",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i25",
+     "name": "Curtained",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i53",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i55",
+     "name": "Slim",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i141",
+     "name": "Kimono",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i156",
+     "name": "Scarf",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i169",
+     "name": "Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i216",
+     "name": "Hetare",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i452",
+     "name": "Timid",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i525",
+     "name": "Clumsy",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in",
+     "id": "i838",
+     "name": "Sexual Harassment",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i1091",
+     "name": "Parted to Side",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i1265",
+     "name": "Twin Boobjob",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i1281",
+     "name": "Name Tag",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1318",
+     "name": "Criminal Accomplice",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3155",
+     "name": "Big Breasts",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i3904",
+     "name": "Adaptable",
+     "sexual": false,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "side",
+     "spoiler": 0
+    }
+   ]
+  },
+  {
+   "aliases": [],
+   "gender": [
+    "f",
+    "f"
+   ],
+   "id": "c138751",
+   "name": "Imazato Miki",
+   "original": "今里 美樹",
+   "sex": [
+    "f",
+    "f"
+   ],
+   "traits": [
+    {
+     "group_name": "Hair",
+     "id": "i6",
+     "name": "Brown",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i25",
+     "name": "Curtained",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i26",
+     "name": "Shoulder-length",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i30",
+     "name": "Straight",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i55",
+     "name": "Slim",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i59",
+     "name": "Pale",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i61",
+     "name": "Uniform",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i74",
+     "name": "Proactive",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Eyes",
+     "id": "i114",
+     "name": "Violet",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i119",
+     "name": "Young-adult",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i156",
+     "name": "Scarf",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Clothes",
+     "id": "i169",
+     "name": "Gloves",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i466",
+     "name": "Cautious",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Subject of",
+     "id": "i486",
+     "name": "Slavery",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i716",
+     "name": "Smart",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Personality",
+     "id": "i821",
+     "name": "Serious",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Hair",
+     "id": "i1091",
+     "name": "Parted to Side",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Role",
+     "id": "i1318",
+     "name": "Criminal Accomplice",
+     "sexual": false,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Engages in (Sexual)",
+     "id": "i2968",
+     "name": "Group Sex of Multiple Females and Males",
+     "sexual": true,
+     "spoiler": 0
+    },
+    {
+     "group_name": "Body",
+     "id": "i3154",
+     "name": "Medium Breasts",
+     "sexual": false,
+     "spoiler": 0
+    }
+   ],
+   "vns": [
+    {
+     "id": "v48121",
+     "role": "side",
+     "spoiler": 0
+    }
+   ]
+  }
+ ]
+}

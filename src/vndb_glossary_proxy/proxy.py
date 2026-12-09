@@ -1,0 +1,262 @@
+"""OpenAI-compatible proxy that adds a per-request VN glossary."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import time
+from dataclasses import dataclass, field
+
+import aiohttp
+from aiohttp import web
+
+from . import vndb
+from .glossary import Glossary, render_selection
+from .prompt import BASE_PROMPT, build_system_prompt
+from .store import Store
+
+log = logging.getLogger("vgp")
+
+HOP_BY_HOP = {
+    "connection",
+    "keep-alive",
+    "proxy-authenticate",
+    "proxy-authorization",
+    "te",
+    "trailers",
+    "transfer-encoding",
+    "upgrade",
+    "content-length",
+    "content-encoding",
+    "host",
+}
+
+CONTEXT_USER_MESSAGES = 4  # how many recent user turns to scan for names
+
+
+@dataclass
+class Settings:
+    upstream: str = "http://127.0.0.1:1234/v1"
+    api_key: str | None = None
+    model: str | None = None
+    mode: str = "replace"  # replace | append
+    spoilers: int = 0
+    memory: int = 5
+    traits: bool = True
+    base_prompt: str = BASE_PROMPT
+    debug: bool = False
+
+
+@dataclass
+class State:
+    settings: Settings
+    store: Store
+    vid: str | None = None
+    title: str = ""
+    glossary: Glossary | None = None
+    stats: dict = field(default_factory=lambda: {"requests": 0, "injected": 0})
+
+    def load_vn(self, vid: str | None, refresh: bool = False) -> None:
+        if not vid:
+            self.vid, self.title, self.glossary = None, "", None
+            return
+        vid = vndb.normalize_vid(vid)
+        rec = self.store.get(vid, refresh=refresh)
+        chars = vndb.parse_characters(rec["characters"], vid, self.settings.spoilers)
+        self.glossary = Glossary(chars, self.store.load_terms(vid), memory=self.settings.memory)
+        self.vid, self.title = vid, rec.get("title", "")
+        log.info(
+            "Active VN: %s %s (%d characters, %d custom terms)",
+            vid,
+            self.title,
+            len(chars),
+            len(self.glossary.custom),
+        )
+
+
+# ---------------------------------------------------------------- helpers
+
+
+def message_text(msg: dict) -> str:
+    content = msg.get("content")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(
+            p.get("text", "") for p in content if isinstance(p, dict) and p.get("type") == "text"
+        )
+    return ""
+
+
+def rewrite_body(body: dict, state: State) -> tuple[dict, list[str]]:
+    """Return the request body with our system prompt, plus matched names."""
+    s = state.settings
+    messages = body.get("messages")
+    if not isinstance(messages, list):
+        return body, []
+    client_system = "\n\n".join(message_text(m) for m in messages if m.get("role") == "system")
+    rest = [m for m in messages if m.get("role") != "system"]
+
+    names: list[str] = []
+    block = ""
+    if state.glossary is not None:
+        user_turns = [message_text(m) for m in rest if m.get("role") == "user"]
+        newest = user_turns[-1] if user_turns else ""
+        sel = state.glossary.select(newest)
+        # Lines the client sent as context also count as "in the scene".
+        earlier = state.glossary.match("\n".join(user_turns[-CONTEXT_USER_MESSAGES:-1]))
+        ids = {c.id for c in sel.characters} | {c.id for c in earlier.characters}
+        sel.characters = [c for c in state.glossary.characters if c.id in ids]
+        block = render_selection(sel, s.traits)
+        names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
+
+    system = build_system_prompt(s.base_prompt, block, client_system or None, s.mode)
+    body = dict(body)
+    body["messages"] = [{"role": "system", "content": system}] + rest
+    if s.model:
+        body["model"] = s.model
+    return body, names
+
+
+def upstream_headers(request: web.Request, settings: Settings) -> dict:
+    headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_BY_HOP}
+    if settings.api_key:
+        headers["Authorization"] = f"Bearer {settings.api_key}"
+    return headers
+
+
+def response_headers(up: aiohttp.ClientResponse) -> dict:
+    return {k: v for k, v in up.headers.items() if k.lower() not in HOP_BY_HOP}
+
+
+# ---------------------------------------------------------------- handlers
+
+STATE = web.AppKey("state", State)
+SESSION = web.AppKey("session", aiohttp.ClientSession)
+
+
+async def _forward(request: web.Request, path: str, data: bytes | None) -> web.StreamResponse:
+    state, session = request.app[STATE], request.app[SESSION]
+    url = state.settings.upstream.rstrip("/") + path
+    if request.query_string:
+        url += "?" + request.query_string
+    try:
+        up = await session.request(
+            request.method, url, data=data, headers=upstream_headers(request, state.settings)
+        )
+    except aiohttp.ClientError as e:
+        log.warning("upstream unreachable: %s", e)
+        return web.json_response(
+            {"error": {"message": f"upstream unreachable: {e}", "type": "proxy_error"}}, status=502
+        )
+    resp = web.StreamResponse(status=up.status, headers=response_headers(up))
+    await resp.prepare(request)
+    try:
+        async for chunk in up.content.iter_any():
+            await resp.write(chunk)
+    except (aiohttp.ClientError, ConnectionError, asyncio.CancelledError) as e:
+        log.debug("stream ended early: %r", e)
+        if isinstance(e, asyncio.CancelledError):
+            raise
+    finally:
+        up.release()
+    await resp.write_eof()
+    return resp
+
+
+async def handle_chat(request: web.Request) -> web.StreamResponse:
+    state = request.app[STATE]
+    raw = await request.read()
+    try:
+        body = json.loads(raw) if raw else {}
+    except json.JSONDecodeError:
+        return web.json_response({"error": {"message": "invalid JSON"}}, status=400)
+    state.stats["requests"] += 1
+    t0 = time.monotonic()
+    body, names = rewrite_body(body, state)
+    if state.glossary is not None:
+        state.stats["injected"] += 1
+    log.info(
+        "chat -> %s | glossary: %s", body.get("model", "?"), ", ".join(names) if names else "-"
+    )
+    if state.settings.debug:
+        log.debug("request body:\n%s", json.dumps(body, ensure_ascii=False, indent=2))
+    resp = await _forward(
+        request, "/chat/completions", json.dumps(body, ensure_ascii=False).encode("utf-8")
+    )
+    log.debug("done in %.2fs", time.monotonic() - t0)
+    return resp
+
+
+async def handle_passthrough(request: web.Request) -> web.StreamResponse:
+    data = await request.read() if request.can_read_body else None
+    return await _forward(request, "/" + request.match_info["tail"], data)
+
+
+# ---- control endpoints
+
+
+def _status(state: State) -> dict:
+    s = state.settings
+    return {
+        "vn": state.vid,
+        "title": state.title,
+        "characters": len(state.glossary.characters) if state.glossary else 0,
+        "custom_terms": len(state.glossary.custom) if state.glossary else 0,
+        "upstream": s.upstream,
+        "model_override": s.model,
+        "mode": s.mode,
+        "spoilers": s.spoilers,
+        **state.stats,
+    }
+
+
+async def handle_status(request: web.Request) -> web.Response:
+    return web.json_response(_status(request.app[STATE]))
+
+
+async def handle_set_vn(request: web.Request) -> web.Response:
+    state = request.app[STATE]
+    try:
+        data = await request.json()
+    except json.JSONDecodeError:
+        return web.json_response({"error": "invalid JSON"}, status=400)
+    vid = data.get("vndb_id")
+    try:
+        await asyncio.to_thread(state.load_vn, vid, bool(data.get("refresh")))
+    except (ValueError, vndb.VndbError) as e:
+        return web.json_response({"error": str(e)}, status=400)
+    return web.json_response(_status(state))
+
+
+async def handle_preview(request: web.Request) -> web.Response:
+    state = request.app[STATE]
+    text = request.query.get("text", "")
+    if state.glossary is None:
+        block = ""
+    else:
+        block = render_selection(state.glossary.match(text), state.settings.traits)
+    prompt = build_system_prompt(state.settings.base_prompt, block, None, "replace")
+    return web.Response(text=prompt, content_type="text/plain", charset="utf-8")
+
+
+def build_app(state: State) -> web.Application:
+    app = web.Application(client_max_size=32 * 1024 * 1024)
+    app[STATE] = state
+
+    async def session_ctx(app: web.Application):
+        app[SESSION] = aiohttp.ClientSession(
+            timeout=aiohttp.ClientTimeout(total=None, sock_connect=10), auto_decompress=True
+        )
+        yield
+        await app[SESSION].close()
+
+    app.cleanup_ctx.append(session_ctx)
+    app.router.add_get("/status", handle_status)
+    app.router.add_get("/health", handle_status)
+    app.router.add_post("/vn", handle_set_vn)
+    app.router.add_get("/preview", handle_preview)
+    app.router.add_post("/v1/chat/completions", handle_chat)
+    app.router.add_route("*", "/v1/{tail:.*}", handle_passthrough)
+    return app

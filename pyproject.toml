@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vndb-glossary-proxy"
+version = "0.2.0"
+description = "OpenAI-compatible proxy that adds VNDB character glossaries to visual novel translation requests (LunaTranslator, etc.)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["aiohttp>=3.9"]
+keywords = ["visual-novel", "translation", "vndb", "llm", "lunatranslator", "openai"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing :: Linguistic",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-aiohttp>=1.0", "ruff"]
+
+[project.scripts]
+vgp = "vndb_glossary_proxy.cli:main"
+vndb-glossary-proxy = "vndb_glossary_proxy.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/vht24531/vndb-glossary-proxy"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/vndb_glossary_proxy/prompt.py" = ["E501"]  # prompt text: one paragraph per line

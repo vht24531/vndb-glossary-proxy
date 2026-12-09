@@ -1,0 +1,185 @@
+"""Proxy tests against a fake OpenAI-compatible upstream."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from aiohttp import web
+
+from vndb_glossary_proxy.proxy import Settings, State, build_app
+from vndb_glossary_proxy.store import Store
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path)
+    for vid in ("v11928", "v48121"):
+        data = json.loads((FIXTURES / f"{vid}_characters.json").read_text(encoding="utf-8"))
+        s.save(vid, f"title {vid}", data["results"])
+    return s
+
+
+@pytest.fixture
+async def upstream(aiohttp_server):
+    """Records requests; streams SSE when asked to."""
+    seen: list[dict] = []
+
+    async def chat(request):
+        body = await request.json()
+        seen.append({"body": body, "headers": dict(request.headers), "path": request.path})
+        if body.get("stream"):
+            resp = web.StreamResponse(headers={"Content-Type": "text/event-stream"})
+            await resp.prepare(request)
+            for word in ("Good ", "morning"):
+                chunk = {"choices": [{"delta": {"content": word}}]}
+                await resp.write(f"data: {json.dumps(chunk)}\n\n".encode())
+            await resp.write(b"data: [DONE]\n\n")
+            await resp.write_eof()
+            return resp
+        return web.json_response(
+            {"choices": [{"message": {"role": "assistant", "content": "Good morning"}}]}
+        )
+
+    async def models(request):
+        seen.append({"path": request.path, "headers": dict(request.headers)})
+        return web.json_response({"data": [{"id": "test-model"}]})
+
+    app = web.Application()
+    app.router.add_post("/v1/chat/completions", chat)
+    app.router.add_get("/v1/models", models)
+    server = await aiohttp_server(app)
+    server.seen = seen
+    return server
+
+
+@pytest.fixture
+def make_client(aiohttp_client, upstream, store):
+    async def make(vid="v11928", **settings):
+        st = State(Settings(upstream=str(upstream.make_url("/v1")), **settings), store)
+        st.load_vn(vid)
+        client = await aiohttp_client(build_app(st))
+        client.state = st
+        return client
+
+    return make
+
+
+def chat_body(text, system="You are a translator.", stream=False, history=()):
+    msgs = [{"role": "system", "content": system}]
+    for u, a in history:
+        msgs += [{"role": "user", "content": u}, {"role": "assistant", "content": a}]
+    msgs.append({"role": "user", "content": text})
+    return {"model": "client-model", "messages": msgs, "stream": stream}
+
+
+async def test_injects_only_mentioned_characters(make_client, upstream):
+    client = await make_client(memory=0)
+    r = await client.post("/v1/chat/completions", json=chat_body("さつき「おはよう」"))
+    assert r.status == 200
+    assert (await r.json())["choices"][0]["message"]["content"] == "Good morning"
+    sent = upstream.seen[-1]["body"]["messages"]
+    assert [m["role"] for m in sent] == ["system", "user"]
+    system = sent[0]["content"]
+    assert "Asakura Satsuki" in system
+    assert "Fukamachi Satoru" in system  # protagonist always included
+    assert "Miyahara Suzu" not in system
+    assert "You are a translator." not in system  # replace mode
+    assert sent[1]["content"] == "さつき「おはよう」"
+
+
+async def test_append_mode_keeps_client_prompt(make_client, upstream):
+    client = await make_client(mode="append")
+    await client.post("/v1/chat/completions", json=chat_body("さつき"))
+    system = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert system.startswith("You are a translator.")
+    assert "Asakura Satsuki" in system
+
+
+async def test_context_lines_count(make_client, upstream):
+    client = await make_client(memory=0)
+    body = chat_body("「うん」", history=[("鈴ちゃん、おはよう", "Morning, Suzu-chan")])
+    await client.post("/v1/chat/completions", json=body)
+    sent = upstream.seen[-1]["body"]["messages"]
+    assert "Miyahara Suzu" in sent[0]["content"]
+    assert len(sent) == 4  # history preserved
+
+
+async def test_streaming_passthrough(make_client):
+    client = await make_client()
+    r = await client.post("/v1/chat/completions", json=chat_body("さつき", stream=True))
+    assert r.headers["Content-Type"].startswith("text/event-stream")
+    text = await r.text()
+    assert text.count("data: ") == 3 and text.endswith("data: [DONE]\n\n")
+
+
+async def test_api_key_and_model_override(make_client, upstream):
+    client = await make_client(api_key="sk-test", model="forced")
+    await client.post(
+        "/v1/chat/completions", json=chat_body("x"), headers={"Authorization": "Bearer client-key"}
+    )
+    seen = upstream.seen[-1]
+    assert seen["headers"]["Authorization"] == "Bearer sk-test"
+    assert seen["body"]["model"] == "forced"
+
+
+async def test_client_auth_forwarded_without_key(make_client, upstream):
+    client = await make_client()
+    await client.post(
+        "/v1/chat/completions", json=chat_body("x"), headers={"Authorization": "Bearer client-key"}
+    )
+    assert upstream.seen[-1]["headers"]["Authorization"] == "Bearer client-key"
+
+
+async def test_models_passthrough(make_client):
+    client = await make_client()
+    r = await client.get("/v1/models")
+    assert (await r.json())["data"][0]["id"] == "test-model"
+
+
+async def test_no_vn_uses_base_prompt_only(make_client, upstream):
+    client = await make_client(vid=None)
+    await client.post("/v1/chat/completions", json=chat_body("さつき"))
+    system = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert "Characters in this scene" not in system
+    assert "visual novels" in system
+
+
+async def test_switch_vn_at_runtime(make_client):
+    client = await make_client()
+    r = await client.post("/vn", json={"vndb_id": "48121"})
+    assert r.status == 200
+    assert (await r.json())["vn"] == "v48121"
+    r = await client.get("/preview", params={"text": "姫ちゃん"})
+    assert "Hoshida Hime" in await r.text()
+
+
+async def test_switch_vn_bad_id(make_client):
+    client = await make_client()
+    r = await client.post("/vn", json={"vndb_id": "nope"})
+    assert r.status == 400
+
+
+async def test_invalid_json(make_client):
+    client = await make_client()
+    r = await client.post("/v1/chat/completions", data=b"{not json")
+    assert r.status == 400
+
+
+async def test_upstream_down(aiohttp_client, store):
+    st = State(Settings(upstream="http://127.0.0.1:9/v1"), store)
+    client = await aiohttp_client(build_app(st))
+    r = await client.post("/v1/chat/completions", json=chat_body("x"))
+    assert r.status == 502
+
+
+def test_store_list(store, tmp_path):
+    rows = store.list()
+    assert [r["vndb_id"] for r in rows] == ["v11928", "v48121"]
+    (tmp_path / "v11928.terms.txt").write_text("夜鷹 = Yotaka\n", encoding="utf-8")
+    assert store.list()[0]["terms"] is True
+    assert store.load_terms("v11928")[0].en == "Yotaka"
+    shutil.rmtree(tmp_path)
+    assert store.list() == []
