@@ -134,7 +134,7 @@ vgp serve --vn v48121 --format plamo          # LM Studio with PLaMo loaded
 vgp show v48121 "灯ちゃん、こっちにおいで。" --format plamo   # see the PFML3 prompt
 ```
 
-Tested with PLaMo 3 Translate 2B on llama.cpp: the glossary fixed misread names (笑留 "Warame" → Emiru, 灯ちゃん "Tomo-chan" → Akari-chan, 布忍 "Kunin" → Nunose) without changing anything else. Pronouns in lines without a subject are **not** reliably fixed by the context note on 2B. Use `--target-lang` for languages other than English.
+Tested with PLaMo 3 Translate 2B (llama.cpp) and 8B (LM Studio): the glossary fixed misread names (8B direct: 笑留 "Warau", 灯ちゃん "Tomo-chan", 布忍さん "Bushin"; through the proxy: Emiru, Akari-chan, Nunose-san) and left ordinary words alone (灯を消して is still "turn off the light"). Pronouns in lines without a subject are **not** fixed: on both sizes, "笑留が部屋に入ってきた。" → "そう言って、敬礼した。" still gives "he saluted". Use a chat model (default `--format openai`) if that matters more than raw translation quality. Use `--target-lang` for languages other than English.
 
 ## Custom terms
 
