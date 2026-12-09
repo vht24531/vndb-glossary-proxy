@@ -61,6 +61,11 @@ def cmd_show(args) -> int:
         from .glossary import Selection
 
         sel = Selection(chars, g.custom)
+    if args.format == "plamo":
+        from .proxy import preview_plamo
+
+        print(preview_plamo(g, args.text or "", not args.no_traits, "en"))
+        return 0
     block = render_selection(sel, not args.no_traits)
     print(build_system_prompt(BASE_PROMPT, block) if args.full else (block or "(no matches)"))
     return 0
@@ -86,6 +91,8 @@ def cmd_serve(args) -> int:
         api_key=args.api_key or os.environ.get("VGP_API_KEY") or None,
         model=args.model,
         mode=args.mode,
+        format=args.format,
+        target_lang=args.target_lang,
         spoilers=args.spoilers,
         memory=args.memory,
         traits=not args.no_traits,
@@ -102,7 +109,8 @@ def cmd_serve(args) -> int:
     print(f"vndb-glossary-proxy {__version__}")
     print(f"  VN:        {state.vid or '(none — glossary off, base prompt only)'} {state.title}")
     print(f"  Upstream:  {settings.upstream}{'  (API key set)' if settings.api_key else ''}")
-    print(f"  Mode:      {settings.mode}{'  model=' + settings.model if settings.model else ''}")
+    mode = "plamo (PFML3 prompt)" if settings.format == "plamo" else settings.mode
+    print(f"  Mode:      {mode}{'  model=' + settings.model if settings.model else ''}")
     print(f"  Listening: {url}  ->  set your client's API base to {url}/v1")
     print(f'  Switch VN: curl -X POST {url}/vn -d \'{{"vndb_id":"v12345"}}\'')
     web.run_app(build_app(state), host=args.host, port=args.port, print=None)
@@ -133,6 +141,16 @@ def build_parser() -> argparse.ArgumentParser:
         default="replace",
         help="replace the client's system prompt (default) or append the glossary to it",
     )
+    s.add_argument(
+        "--format",
+        choices=("openai", "plamo"),
+        default="openai",
+        help="openai: system-prompt glossary for chat models (default). "
+        "plamo: native PFML3 glossary/context for PLaMo 3 Translate",
+    )
+    s.add_argument(
+        "--target-lang", default="en", help="target language code for --format plamo (default en)"
+    )
     s.add_argument("--prompt-file", help="custom base prompt (replaces the built-in one)")
     s.add_argument(
         "--memory",
@@ -161,6 +179,9 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("text", nargs="?", help="Japanese line: show only what would be sent for it")
     sh.add_argument("--full", action="store_true", help="print the full system prompt")
     sh.add_argument("--no-traits", action="store_true")
+    sh.add_argument(
+        "--format", choices=("openai", "plamo"), default="openai", help="show the PFML3 prompt"
+    )
     _add_common(sh)
     sh.set_defaults(func=cmd_show)
     return p

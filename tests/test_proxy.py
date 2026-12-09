@@ -90,6 +90,30 @@ async def test_injects_only_mentioned_characters(make_client, upstream):
     assert sent[1]["content"] == "さつき「おはよう」"
 
 
+async def test_plamo_format(make_client, upstream):
+    client = await make_client(format="plamo", memory=0)
+    body = chat_body("「さつき、おはよう」", history=[("鈴ちゃん", "Suzu-chan")])
+    body["stop"] = "\n\n"
+    r = await client.post("/v1/chat/completions", json=body)
+    assert r.status == 200
+    sent = upstream.seen[-1]["body"]
+    assert len(sent["messages"]) == 1 and sent["messages"][0]["role"] == "user"
+    prompt = sent["messages"][0]["content"]
+    assert prompt.startswith("<|plamo:tag|>dataset<|plamo:msg|>translation")
+    assert "You are a translator" not in prompt  # client system prompt dropped
+    assert "<|plamo:index|>さつき<|plamo:item|>Satsuki" in prompt
+    assert "<|plamo:index|>鈴<|plamo:item|>" not in prompt  # 鈴 not a name in this line
+    assert "<|plamo:msg|>鈴ちゃん<|plamo:tag|>output" in prompt  # history kept
+    assert prompt.endswith("<|plamo:val|>en<|plamo:msg|>")
+    assert sent["stop"] == ["\n\n", "<|plamo:tag|>", "<|plamo:bos|>"]
+
+
+async def test_plamo_preview(make_client):
+    client = await make_client(format="plamo")
+    r = await client.get("/preview", params={"text": "朝倉さん"})
+    assert "<|plamo:index|>朝倉<|plamo:item|>Asakura" in await r.text()
+
+
 async def test_append_mode_keeps_client_prompt(make_client, upstream):
     client = await make_client(mode="append")
     await client.post("/v1/chat/completions", json=chat_body("さつき"))

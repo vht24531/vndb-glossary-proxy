@@ -153,7 +153,8 @@ class Glossary:
     # ------------------------------------------------------------ matching
 
     @staticmethod
-    def _occurs(term: str, text: str) -> bool:
+    def occurs(term: str, text: str) -> bool:
+        """Does `term` appear in (whitespace-squashed) `text` as a name?"""
         if len(term) > 1:
             return term in text
         start = 0
@@ -170,10 +171,10 @@ class Glossary:
         flat = squash(text)
         hit_ids: set[str] = set()
         for t in self.terms:
-            if t.char.id not in hit_ids and self._occurs(t.ja, flat):
+            if t.char.id not in hit_ids and self.occurs(t.ja, flat):
                 hit_ids.add(t.char.id)
         chars = [c for c in self.characters if c.id in hit_ids]
-        custom = [ct for ct in self.custom if self._occurs(squash(ct.ja), flat)]
+        custom = [ct for ct in self.custom if self.occurs(squash(ct.ja), flat)]
         return Selection(chars, custom)
 
     def select(self, text: str) -> Selection:

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 import aiohttp
 from aiohttp import web
 
-from . import vndb
+from . import plamo, vndb
 from .glossary import Glossary, render_selection
 from .prompt import BASE_PROMPT, build_system_prompt
 from .store import Store
@@ -41,6 +41,8 @@ class Settings:
     api_key: str | None = None
     model: str | None = None
     mode: str = "replace"  # replace | append
+    format: str = "openai"  # openai | plamo
+    target_lang: str = "en"
     spoilers: int = 0
     memory: int = 5
     traits: bool = True
@@ -89,12 +91,49 @@ def message_text(msg: dict) -> str:
     return ""
 
 
+def _select(state: State, user_turns: list[str]):
+    """Characters for the newest line + memory + names in the client's context lines."""
+    newest = user_turns[-1] if user_turns else ""
+    sel = state.glossary.select(newest)
+    earlier = state.glossary.match("\n".join(user_turns[-CONTEXT_USER_MESSAGES:-1]))
+    ids = {c.id for c in sel.characters} | {c.id for c in earlier.characters}
+    sel.characters = [c for c in state.glossary.characters if c.id in ids]
+    return sel
+
+
+def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str]]:
+    """Turn a chat request into a single PFML3 prompt for PLaMo 3 Translate."""
+    s = state.settings
+    history, current = plamo.split_turns(body["messages"], message_text)
+    pairs: list[tuple[str, str]] = []
+    context = ""
+    names: list[str] = []
+    if state.glossary is not None and current:
+        turns = [src for src, _ in history] + [current]
+        sel = _select(state, turns)
+        pairs = plamo.glossary_pairs(state.glossary, sel, current)
+        if s.traits:
+            context = plamo.context_text(sel)
+        names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
+    prompt = plamo.build_prompt(history, current, pairs, context, target_lang=s.target_lang)
+    body = dict(body)
+    body["messages"] = [{"role": "user", "content": prompt}]
+    stop = body.get("stop")
+    stop = [stop] if isinstance(stop, str) else list(stop or [])
+    body["stop"] = stop + [t for t in plamo.STOP if t not in stop]
+    if s.model:
+        body["model"] = s.model
+    return body, names
+
+
 def rewrite_body(body: dict, state: State) -> tuple[dict, list[str]]:
     """Return the request body with our system prompt, plus matched names."""
     s = state.settings
     messages = body.get("messages")
     if not isinstance(messages, list):
         return body, []
+    if s.format == "plamo":
+        return rewrite_body_plamo(body, state)
     client_system = "\n\n".join(message_text(m) for m in messages if m.get("role") == "system")
     rest = [m for m in messages if m.get("role") != "system"]
 
@@ -102,12 +141,7 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str]]:
     block = ""
     if state.glossary is not None:
         user_turns = [message_text(m) for m in rest if m.get("role") == "user"]
-        newest = user_turns[-1] if user_turns else ""
-        sel = state.glossary.select(newest)
-        # Lines the client sent as context also count as "in the scene".
-        earlier = state.glossary.match("\n".join(user_turns[-CONTEXT_USER_MESSAGES:-1]))
-        ids = {c.id for c in sel.characters} | {c.id for c in earlier.characters}
-        sel.characters = [c for c in state.glossary.characters if c.id in ids]
+        sel = _select(state, user_turns)
         block = render_selection(sel, s.traits)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
 
@@ -207,6 +241,7 @@ def _status(state: State) -> dict:
         "upstream": s.upstream,
         "model_override": s.model,
         "mode": s.mode,
+        "format": s.format,
         "spoilers": s.spoilers,
         **state.stats,
     }
@@ -233,12 +268,23 @@ async def handle_set_vn(request: web.Request) -> web.Response:
 async def handle_preview(request: web.Request) -> web.Response:
     state = request.app[STATE]
     text = request.query.get("text", "")
-    if state.glossary is None:
-        block = ""
+    s = state.settings
+    if s.format == "plamo":
+        prompt = preview_plamo(state.glossary, text, s.traits, s.target_lang)
     else:
-        block = render_selection(state.glossary.match(text), state.settings.traits)
-    prompt = build_system_prompt(state.settings.base_prompt, block, None, "replace")
+        block = render_selection(state.glossary.match(text), s.traits) if state.glossary else ""
+        prompt = build_system_prompt(s.base_prompt, block, None, "replace")
     return web.Response(text=prompt, content_type="text/plain", charset="utf-8")
+
+
+def preview_plamo(glossary: Glossary | None, text: str, traits: bool, target_lang: str) -> str:
+    pairs, context = [], ""
+    if glossary is not None:
+        sel = glossary.match(text)
+        pairs = plamo.glossary_pairs(glossary, sel, text)
+        context = plamo.context_text(sel) if traits else ""
+    prompt = plamo.build_prompt([], text, pairs, context, target_lang=target_lang)
+    return prompt.replace(plamo.TAG, "\n" + plamo.TAG).strip()
 
 
 def build_app(state: State) -> web.Application:

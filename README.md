@@ -46,6 +46,8 @@ uv tool install git+https://github.com/vht24531/vndb-glossary-proxy
 
 This installs the `vgp` command (also available as `vndb-glossary-proxy` and `python -m vndb_glossary_proxy`).
 
+To update later: `uv tool upgrade vndb-glossary-proxy` (or `pip install -U git+https://github.com/vht24531/vndb-glossary-proxy`).
+
 ## Usage
 
 Find the VN's id on vndb.org (the `v12345` in the URL), then:
@@ -107,6 +109,8 @@ vgp list                     # cached VNs
 | `--api-key` | none | bearer key for the backend (env `VGP_API_KEY`). Without it, the client's `Authorization` header is forwarded |
 | `--model` | client's | force a model name |
 | `--mode` | `replace` | `replace`: use vgp's translation prompt instead of the client's. `append`: keep the client's system prompt and add only the glossary |
+| `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: native PFML3 prompt for PLaMo 3 Translate (see below) |
+| `--target-lang` | `en` | target language for `--format plamo` |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
 | `--memory` | `5` | keep characters mentioned in the last N lines in the glossary (dialogue after a name usually has no name in it) |
 | `--spoilers` | `0` | `0` hides spoiler-tagged data, `1` minor spoilers, `2` everything (true genders included) |
@@ -115,6 +119,22 @@ vgp list                     # cached VNs
 | `--data-dir` | see below | cache location (env `VGP_DATA_DIR`) |
 
 Cache location: `%LOCALAPPDATA%\vndb-glossary-proxy` on Windows, `~/Library/Application Support/vndb-glossary-proxy` on macOS, `~/.local/share/vndb-glossary-proxy` on Linux.
+
+## PLaMo 3 Translate (`--format plamo`)
+
+[PLaMo 3 Translate](https://huggingface.co/pfnet/plamo-3-translate-8b-GGUF) is a translation-only model: it doesn't follow instructions and has its own prompt format (PFML3) with built-in **glossary** and **context** fields. With `--format plamo` the proxy builds that prompt itself instead of a system prompt:
+
+- matched name forms go into PLaMo's glossary (`灯 → Akari`, `布忍 → Nunose`, ...). One-kanji forms are only added when the line uses them as a name, so 灯を消して is still "turn off the light";
+- your client's context lines become PLaMo's translation history;
+- a short `登場人物：熊取笑留（女性、彼女）` note goes into the context field;
+- the client's system prompt is ignored (PLaMo can't use it), and PLaMo's stop tokens are added.
+
+```bash
+vgp serve --vn v48121 --format plamo          # LM Studio with PLaMo loaded
+vgp show v48121 "灯ちゃん、こっちにおいで。" --format plamo   # see the PFML3 prompt
+```
+
+Tested with PLaMo 3 Translate 2B on llama.cpp: the glossary fixed misread names (笑留 "Warame" → Emiru, 灯ちゃん "Tomo-chan" → Akari-chan, 布忍 "Kunin" → Nunose) without changing anything else. Pronouns in lines without a subject are **not** reliably fixed by the context note on 2B. Use `--target-lang` for languages other than English.
 
 ## Custom terms
 
