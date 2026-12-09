@@ -82,7 +82,7 @@ curl http://127.0.0.1:5678/status
 vgp show v11928                      # glossary for every character
 vgp show v11928 "朝倉さんが来た。"      # only what would be sent for this line
 vgp show v11928 "朝倉さんが来た。" --full   # complete system prompt
-curl "http://127.0.0.1:5678/preview?text=朝倉さん"   # same, from the running proxy
+curl -G http://127.0.0.1:5678/preview --data-urlencode "text=朝倉さん"   # same, from the running proxy
 ```
 
 `vgp serve --debug` logs every request body. Normal logging shows which characters were added to each request:
