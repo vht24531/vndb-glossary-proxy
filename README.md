@@ -156,6 +156,20 @@ Before calling the model, the proxy looks at the current line and the 2 previous
 
 Limits: it can be wrong when the subject is someone unnamed it can't see (e.g. a male narrator described in third person right after a female character is named). With this flag on, streamed replies arrive in one piece instead of word by word (a one-line PLaMo reply takes ~0.5 s, so in practice you won't notice). Works with `--format openai` too.
 
+## Comparing two models
+
+`scripts/vn-test.sh` sends 20 fixed lines (names, words that look like names, subject-less pronouns, character voices, SFX) through the running proxy and saves answers and timings, so models that don't fit in VRAM together can be compared one after another:
+
+```bash
+vgp serve --vn v48121 --format plamo --fix-pronouns --memory 0    # PLaMo loaded in LM Studio
+bash scripts/vn-test.sh plamo
+vgp serve --vn v48121 --memory 0                                  # Gemma loaded instead
+bash scripts/vn-test.sh gemma
+bash scripts/vn-test.sh compare                                   # side-by-side table
+```
+
+`--memory 0` keeps characters from one test line leaking into the next.
+
 ## Custom terms
 
 VNDB only knows characters. For places, organizations, made-up words, or to override a name, create `<data-dir>/v12345.terms.txt`:
