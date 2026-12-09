@@ -8,11 +8,18 @@ MODEL=${MODEL:-plamo-3-translate-8b}
 SYS="You are a translator."
 STOP='"stop":["<|plamo:tag|>","<|plamo:bos|>"]'
 
-# $1 = url, $2 = messages JSON, $3 = extra system message for direct calls
+# $1 = url, $2 = messages JSON.
+# The body goes through stdin, not the command line: on Windows, Japanese text
+# in curl arguments can get mangled. Works with compact (llama.cpp) and
+# pretty-printed (LM Studio) JSON. Prints the raw reply if there is no content.
 ask() {
-  curl -s "$1/chat/completions" -H "Content-Type: application/json" \
-    --data-binary "{\"model\":\"$MODEL\",\"temperature\":0,\"max_tokens\":200,$STOP,\"messages\":$2}" |
-    sed -n 's/.*"content":"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\"/"/g; s/\\n/ \/ /g'
+  local raw out
+  raw=$(printf '%s' "{\"model\":\"$MODEL\",\"temperature\":0,\"max_tokens\":200,$STOP,\"messages\":$2}" |
+    curl -sS --max-time 120 "$1/chat/completions" -H "Content-Type: application/json; charset=utf-8" \
+      --data-binary @- 2>&1)
+  out=$(printf '%s' "$raw" | tr -d '\r' |
+    sed -n 's/.*"content": *"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 | sed 's/\\"/"/g; s/\\n/ \/ /g')
+  if [ -n "$out" ]; then printf '%s' "$out"; else printf '[no answer] %s' "$(printf '%s' "$raw" | tr -d '\r\n' | cut -c1-300)"; fi
 }
 
 run() { # $1 = label, $2 = user/assistant messages (no system)
@@ -23,6 +30,11 @@ run() { # $1 = label, $2 = user/assistant messages (no system)
 }
 u() { printf '{"role":"user","content":"%s"}' "$1"; }
 a() { printf '{"role":"assistant","content":"%s"}' "$1"; }
+
+echo "== Check: proxy $PROXY, LM Studio $DIRECT, model $MODEL"
+printf '  proxy status: %s\n' "$(curl -sS --max-time 5 "${PROXY%/v1}/status" 2>&1 | tr -d '\r\n' | cut -c1-200)"
+printf '  LM Studio models: %s\n' "$(curl -sS --max-time 5 "$DIRECT/models" 2>&1 | tr -d '\r\n ' | grep -o '"id":"[^"]*"' | tr '\n' ' ')"
+echo
 
 echo "== Names (expect Emiru / Akari / Nunose / Kaguya / Hime / Kumatori)"
 for l in '笑留「隊長、異常ありません！」' '灯ちゃん、こっちにおいで。' '布忍さんは今日も元気だな。' \
