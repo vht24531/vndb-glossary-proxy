@@ -13,6 +13,8 @@ glossary, current input, output.
 
 from __future__ import annotations
 
+import re
+
 from .glossary import Glossary, Selection, name_terms
 
 TAG = "<|plamo:tag|>"
@@ -25,9 +27,22 @@ HEADER = f"{TAG}dataset{MSG}translation"
 STOP = ["<|plamo:tag|>", "<|plamo:bos|>"]
 
 
+_TRAILING_CONTROL = re.compile(r"(?:\s*<\|plamo:(?:tag|bos)\|>)+\s*$")
+
+
 def clean(text: str) -> str:
     """Source text must not contain PFML control tokens."""
     return text.replace("<|plamo:", "<|plamo_")
+
+
+def clean_output(text: str) -> str:
+    """A previous translation going back in as history.
+
+    The model card: if <|plamo:tag|> or <|plamo:bos|> remains at the end of a
+    translation, remove it so exactly one <|plamo:tag|> separates it from the
+    next input. Anything else that looks like a control token is neutralised.
+    """
+    return clean(_TRAILING_CONTROL.sub("", text))
 
 
 def glossary_pairs(glossary: Glossary, sel: Selection, current: str) -> list[tuple[str, str]]:
@@ -52,9 +67,9 @@ def glossary_pairs(glossary: Glossary, sel: Selection, current: str) -> list[tup
 def context_text(sel: Selection) -> str:
     """Who-is-who note for PLaMo's context field.
 
-    Kept short and in Japanese: tested against PLaMo 3 Translate, a terse
-    `登場人物：熊取笑留（女性、彼女）` fixed pronouns for dropped-subject
-    lines, while longer English notes with roles/traits did not.
+    Short and in Japanese, the form PLaMo reacted to best in tests. It does
+    NOT reliably fix pronouns in subject-less lines (2B and 8B both ignore
+    it there); that is what pronouns.py / --fix-pronouns is for.
     """
     tags = {"m": "男性、彼", "f": "女性、彼女", "o": "ノンバイナリー、they"}
     people = []
@@ -80,7 +95,7 @@ def build_prompt(
     tgt_attr = f"{KEY}lang{VAL}{target_lang}"
     for src, tgt in history:
         out.append(f"{TAG}input{src_attr}{MSG}{clean(src)}")
-        out.append(f"{TAG}output{tgt_attr}{MSG}{clean(tgt)}")
+        out.append(f"{TAG}output{tgt_attr}{MSG}{clean_output(tgt)}")
     if pairs:
         out.append(
             f"{TAG}glossary" + "".join(f"{INDEX}{clean(j)}{ITEM}{clean(e)}" for j, e in pairs)
