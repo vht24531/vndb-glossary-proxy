@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import logging
 import re
 import time
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 import aiohttp
 from aiohttp import web
@@ -45,6 +47,7 @@ class Settings:
     format: str = "openai"  # openai | plamo | hymt | index
     target_lang: str = "en"
     fix_pronouns: bool = False  # rewrite he/she in replies (see pronouns.py)
+    reasoning: str = "auto"  # off | keep | auto (off for local backends, keep for cloud APIs)
     spoilers: int = 0
     memory: int = 5
     traits: bool = True
@@ -157,9 +160,7 @@ def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], st
     body["messages"] = [{"role": "user", "content": prompt}]
     if s.format == "index":
         # The model card disables thinking; LM Studio ignores unknown fields.
-        kwargs = dict(body.get("chat_template_kwargs") or {})
-        kwargs.setdefault("enable_thinking", False)
-        body["chat_template_kwargs"] = kwargs
+        body = disable_thinking(body)
     if s.model:
         body["model"] = s.model
     return body, names, fix
@@ -195,9 +196,47 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
     system = build_system_prompt(s.base_prompt, block, client_system or None, s.mode)
     body = dict(body)
     body["messages"] = [{"role": "system", "content": system}] + rest
+    if thinking_off(s):
+        body = disable_thinking(body)
     if s.model:
         body["model"] = s.model
     return body, names, fix
+
+
+def is_local(url: str) -> bool:
+    """True for backends on this machine or the home network (LM Studio, llama.cpp...)."""
+    host = (urlsplit(url).hostname or "").lower()
+    if host in ("localhost", "") or host.endswith(".local"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
+def thinking_off(s: Settings) -> bool:
+    """auto: local servers accept the extra fields; cloud APIs may reject them."""
+    if s.reasoning == "auto":
+        return is_local(s.upstream)
+    return s.reasoning == "off"
+
+
+def disable_thinking(body: dict) -> dict:
+    """Ask the backend not to think before translating.
+
+    Thinking models (Gemma 4, Qwen, Inkling...) otherwise spend hundreds of
+    tokens per line, which is slow and can use up max_tokens before any
+    translation appears. reasoning_effort "none" is what LM Studio reads on
+    /v1/chat/completions; chat_template_kwargs is what llama.cpp and vLLM pass
+    to the model's chat template. Values the client set itself are kept.
+    """
+    body = dict(body)
+    body.setdefault("reasoning_effort", "none")
+    kwargs = dict(body.get("chat_template_kwargs") or {})
+    kwargs.setdefault("enable_thinking", False)
+    body["chat_template_kwargs"] = kwargs
+    return body
 
 
 def upstream_headers(request: web.Request, settings: Settings) -> dict:
@@ -241,17 +280,18 @@ async def _forward(
         fixed = fix_response(raw, fix, up.headers.get("Content-Type", ""))
         return web.Response(status=200, body=fixed, headers=response_headers(up))
     resp = web.StreamResponse(status=up.status, headers=response_headers(up))
-    await resp.prepare(request)
     try:
+        await resp.prepare(request)
         async for chunk in up.content.iter_any():
             await resp.write(chunk)
+        await resp.write_eof()
     except (aiohttp.ClientError, ConnectionError, asyncio.CancelledError) as e:
+        # Client gave up (Ctrl+C, timeout, Luna skipping a line): nothing to send to.
         log.debug("stream ended early: %r", e)
         if isinstance(e, asyncio.CancelledError):
             raise
     finally:
         up.release()
-    await resp.write_eof()
     return resp
 
 
@@ -347,6 +387,7 @@ def _status(state: State) -> dict:
         "mode": s.mode,
         "format": s.format,
         "fix_pronouns": s.fix_pronouns,
+        "reasoning": s.reasoning,
         "spoilers": s.spoilers,
         **state.stats,
     }

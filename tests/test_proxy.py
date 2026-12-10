@@ -179,3 +179,35 @@ def test_store_list(store, tmp_path):
     assert store.load_terms("v11928")[0].en == "Yotaka"
     shutil.rmtree(tmp_path)
     assert store.list() == []
+
+
+async def test_reasoning_off_for_local_backend(make_client, upstream):
+    client = await make_client(memory=0)  # upstream is 127.0.0.1 -> auto = off
+    await client.post("/v1/chat/completions", json=chat_body("さつき「おはよう」"))
+    sent = upstream.seen[-1]["body"]
+    assert sent["reasoning_effort"] == "none"
+    assert sent["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+async def test_reasoning_keep_and_client_values_win(make_client, upstream):
+    client = await make_client(memory=0, reasoning="keep")
+    await client.post("/v1/chat/completions", json=chat_body("おはよう"))
+    assert "reasoning_effort" not in upstream.seen[-1]["body"]
+    client = await make_client(memory=0, reasoning="off")
+    body = chat_body("おはよう")
+    body["reasoning_effort"] = "low"
+    await client.post("/v1/chat/completions", json=body)
+    assert upstream.seen[-1]["body"]["reasoning_effort"] == "low"
+
+
+def test_is_local():
+    from vndb_glossary_proxy.proxy import is_local
+
+    for url in (
+        "http://127.0.0.1:1234/v1",
+        "http://localhost:1234/v1",
+        "http://192.168.8.153:8317/v1",
+    ):
+        assert is_local(url)
+    for url in ("https://api.deepseek.com/v1", "https://openrouter.ai/api/v1"):
+        assert not is_local(url)

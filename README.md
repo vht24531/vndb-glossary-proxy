@@ -111,6 +111,7 @@ vgp list                     # cached VNs
 | `--mode` | `replace` | `replace`: use vgp's translation prompt instead of the client's. `append`: keep the client's system prompt and add only the glossary |
 | `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: PLaMo 3 Translate. `hymt`: Tencent Hy-MT3. `index`: bilibili Index-Translate (see below) |
 | `--target-lang` | `en` | target language for the `plamo`/`hymt`/`index` formats |
+| `--reasoning` | `auto` | `off`: ask thinking models (Gemma 4, Qwen, ...) to answer without thinking first. `keep`: pass the client's settings through. `auto`: `off` for local/LAN backends, `keep` for cloud APIs |
 | `--fix-pronouns` | off | swap he/she in replies when the line's named characters share one gender (see PLaMo section) |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
 | `--memory` | `5` | keep characters mentioned in the last N lines in the glossary (dialogue after a name usually has no name in it) |

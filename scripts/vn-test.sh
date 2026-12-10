@@ -48,18 +48,31 @@ model_ids() {
 }
 
 # prints "<seconds>\t<answer>"
+# max_tokens is generous: a thinking model that runs out mid-thought returns no answer.
 ask() {
-  local raw secs body content
-  raw=$(printf '%s' "{\"model\":\"$1\",\"temperature\":0,\"max_tokens\":300,\"stream\":false,\"messages\":$2}" |
-    curl -sS --max-time 180 -w '\n__T__%{time_total}' "$PROXY/chat/completions" \
+  local raw secs body content reasoning finish
+  raw=$(printf '%s' "{\"model\":\"$1\",\"temperature\":0,\"max_tokens\":1024,\"stream\":false,\"messages\":$2}" |
+    curl -sS --max-time 300 -w '\n__T__%{time_total}' "$PROXY/chat/completions" \
       -H "Content-Type: application/json; charset=utf-8" --data-binary @- 2>&1)
   secs=$(printf '%s' "$raw" | sed -n 's/^__T__//p' | tail -1 | awk '{printf "%.2f", $1}')
-  body=$(printf '%s' "$raw" | sed '/^__T__/d' | tr -d '\r')
-  content=$(printf '%s' "$body" | tr '\n' ' ' |
-    sed -n 's/.*"content": *"\(\([^"\\]\|\\.\)*\)".*/\1/p' | head -1 |
-    sed 's/\\"/"/g; s/\\n/ \/ /g; s/\\t/ /g; s/\\u2026/…/g')
-  [ -z "$content" ] && content="[no answer] $(printf '%s' "$body" | tr '\n' ' ' | cut -c1-200)"
+  body=$(printf '%s' "$raw" | sed '/^__T__/d' | tr -d '\r' | tr '\n' ' ')
+  content=$(field "$body" content)
+  if [ -z "$content" ]; then
+    reasoning=$(field "$body" reasoning_content)
+    finish=$(printf '%s' "$body" | grep -o '"finish_reason": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+    if [ -n "$reasoning" ]; then
+      content="[THINKING, no answer; finish=$finish] $(printf '%s' "$reasoning" | cut -c1-160)..."
+    else
+      content="[no answer; finish=${finish:-?}] $(printf '%s' "$body" | cut -c1-200)"
+    fi
+  fi
   printf '%s\t%s' "${secs:-0}" "$content"
+}
+
+# first non-empty "name": "..." string in a JSON body (handles LM Studio's pretty JSON)
+field() {
+  printf '%s' "$1" | sed -n "s/.*\"$2\": *\"\(\([^\"\\\\]\|\\\\.\)\{1,\}\)\".*/\1/p" | head -1 |
+    sed 's/\\"/"/g; s/\\n/ \/ /g; s/\\t/ /g; s/\\u2026/…/g'
 }
 
 # Models LM Studio has loaded right now (its native API marks them "loaded").
@@ -93,7 +106,8 @@ fmt=$(printf '%s' "$STATUS" | grep -o '"format": *"[^"]*"' | sed 's/.*"\([^"]*\)
 fixp=$(printf '%s' "$STATUS" | grep -o '"fix_pronouns": *[a-z]*' | sed 's/.*: *//')
 vn=$(printf '%s' "$STATUS" | grep -o '"vn": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
 
-echo "=== vn-test | model: $MODEL | format: ${fmt:-?} | fix-pronouns: ${fixp:-?} | vn: ${vn:-none}"
+reas=$(printf '%s' "$STATUS" | grep -o '"reasoning": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
+echo "=== vn-test | model: $MODEL | format: ${fmt:-?} | fix-pronouns: ${fixp:-?} | reasoning: ${reas:-?} | vn: ${vn:-none}"
 SYS="You are a translator."
 ask "$MODEL" "[{\"role\":\"system\",\"content\":\"$SYS\"},{\"role\":\"user\",\"content\":\"こんにちは。\"}]" > /dev/null  # warm-up
 
@@ -105,10 +119,13 @@ while IFS='|' read -r kind csrc cen line expect; do
   msgs+=",{\"role\":\"user\",\"content\":\"$(json_escape "$line")\"}]"
   res=$(ask "$MODEL" "$msgs")
   secs=${res%%$'\t'*}; ans=${res#*$'\t'}
-  case "$ans" in *"<think"*|*"<|channel"*|*"Thinking Process"*) ans="[THINKING LEAKED] $ans"; leaks=$((leaks+1)) ;; esac
+  case "$ans" in
+    "[THINKING"*) leaks=$((leaks+1)) ;;
+    *"<think"*|*"<|channel"*|*"Thinking Process"*) ans="[THINKING LEAKED] $ans"; leaks=$((leaks+1)) ;;
+  esac
   n=$((n+1)); total=$(awk -v a="$total" -v b="$secs" 'BEGIN{print a+b}')
   ctx=""; [ -n "$csrc" ] && ctx=" (after: $csrc)"
   printf '%2d. [%s] %s%s\n    => %s   (%ss, want: %s)\n' "$n" "$kind" "$line" "$ctx" "$ans" "$secs" "$expect"
 done <<< "$CASES"
-extra=""; [ "$leaks" -gt 0 ] && extra=", thinking leaked: $leaks"
+extra=""; [ "$leaks" -gt 0 ] && extra=", thinking problems: $leaks (turn thinking off for this model in LM Studio)"
 echo "=== $n lines, average $(awk -v t="$total" -v n="$n" 'BEGIN{printf "%.2f", t/n}') s/line$extra"
