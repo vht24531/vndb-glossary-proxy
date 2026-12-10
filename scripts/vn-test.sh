@@ -62,18 +62,30 @@ ask() {
   printf '%s\t%s' "${secs:-0}" "$content"
 }
 
-IDS=$(model_ids)
+# Models LM Studio has loaded right now (its native API marks them "loaded").
+# /v1/models is not enough: with just-in-time loading it lists every downloaded
+# model, and requesting one makes LM Studio load it.
+loaded_ids() {
+  curl -sS --max-time 5 "$LMSTUDIO/api/v0/models" 2>/dev/null | tr -d '\r\n' | sed 's/},/}\n/g' |
+    grep '"state" *: *"loaded"' | grep -v '"type" *: *"embeddings"' |
+    grep -o '"id" *: *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' | sort -u
+}
+
+LMSTUDIO=${LMSTUDIO:-http://127.0.0.1:1234}
 if [ -z "${MODEL:-}" ]; then
-  MODEL=$(printf '%s\n' "$IDS" | head -1)
-  if [ "$(printf '%s\n' "$IDS" | grep -c .)" -gt 1 ]; then
-    echo "Note: several models listed, using '$MODEL'. Others:"
-    printf '%s\n' "$IDS" | sed 's/^/  /'
-    echo "Pick one with: MODEL=<id> bash vn-test.sh"; echo
+  if curl -s --max-time 5 -o /dev/null -w '%{http_code}' "$LMSTUDIO/api/v0/models" | grep -q 200; then
+    IDS=$(loaded_ids); where="loaded in LM Studio"
+  else
+    IDS=$(model_ids); where="listed at $PROXY/models"   # not LM Studio (llama.cpp, Ollama...)
   fi
-fi
-if [ -z "$MODEL" ]; then
-  echo "No model found at $PROXY/models. Is the proxy running and a model loaded in LM Studio?"
-  exit 1
+  count=$(printf '%s\n' "$IDS" | grep -c .)
+  if [ "$count" -eq 0 ]; then
+    echo "No model $where. Load the model you want to test in LM Studio first."; exit 1
+  elif [ "$count" -gt 1 ]; then
+    echo "Several models $where:"; printf '%s\n' "$IDS" | sed 's/^/  /'
+    echo "Unload the others, or pick one: MODEL=<id> bash vn-test.sh"; exit 1
+  fi
+  MODEL=$IDS
 fi
 
 STATUS=$(curl -sS --max-time 5 "${PROXY%/v1}/status" | tr -d '\r\n')
