@@ -202,6 +202,24 @@ vgp serve --vn <vndb id> --format plamo --fix-pronouns # PLaMo 3 Translate
 ```
 Optional: `--speaker given|source|full|none`, `--honorifics keep|english`.
 
+## Follow the game automatically (LunaTranslator)
+
+LunaTranslator's game library keeps a VNDB id per game (Game Management → game → Metadata → vndb). Luna can send it with every translation request, and the proxy then switches to that VN by itself, so you don't need `--vn` or a restart when you change games.
+
+In Luna, open your OpenAI-compatible translator's settings → **Other Parameters** → add one row:
+
+| Key | Value | Type |
+|---|---|---|
+| `vndb_id` | `__import__('myutils.config').config.savehook_new_data.get(__import__('gobject').base.gameuid,{}).get('vid',0)` | json/python |
+
+Luna evaluates the value for each request: it is the VNDB id of the game Luna is attached to, or 0 when the game has no id or no game is attached. The proxy then:
+- loads that VN the first time it sees a new id (fetched from VNDB once, then cached), and logs `Client switched game: v48121 -> v11928`
+- keeps the current VN on 0, so `--vn` still works as a fallback
+- removes `vndb_id` before forwarding, so the model never sees it
+- keeps the current VN if a VN can't be loaded (e.g. offline) and retries after 5 minutes
+
+Start the proxy once, without `--vn`, for example from a shortcut in your Windows Startup folder (`Win+R` → `shell:startup`) with the target `vgp serve` (add `--format plamo --fix-pronouns` for PLaMo).
+
 ## Speaker names (`--speaker`)
 
 The proxy finds the speaker itself and writes the name in front of the translation, so every model and every line shows it the same way. It recognises:

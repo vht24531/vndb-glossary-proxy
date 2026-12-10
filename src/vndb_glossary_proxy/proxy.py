@@ -81,6 +81,8 @@ class State:
     title: str = ""
     glossary: Glossary | None = None
     stats: dict = field(default_factory=lambda: {"requests": 0, "injected": 0})
+    vn_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    vn_failed: dict = field(default_factory=dict)  # vid -> monotonic time of a failed load
 
     def load_vn(self, vid: str | None, refresh: bool = False) -> None:
         if not vid:
@@ -445,6 +447,43 @@ def fix_response(raw: bytes, post: Post | str, content_type: str) -> bytes:
     return json.dumps(obj, ensure_ascii=False).encode("utf-8")
 
 
+RETRY_FAILED_VN = 300  # seconds before retrying a VN that failed to load
+
+
+async def follow_client_vn(state: State, body: dict) -> dict:
+    """Switch VN when the client names the current game: {"vndb_id": 11928} in the body.
+
+    LunaTranslator can send the VNDB id of the game it is attached to (its
+    library stores one per game), so the proxy follows game changes by itself.
+    0/empty means "no game / no id": keep the current VN. The field is removed
+    before the request goes upstream.
+    """
+    if not isinstance(body, dict) or "vndb_id" not in body:
+        return body
+    body = dict(body)
+    raw = body.pop("vndb_id")
+    if not raw or str(raw).strip() in ("0", "v0"):
+        return body
+    try:
+        vid = vndb.normalize_vid(str(raw))
+    except ValueError:
+        log.warning("client sent an invalid vndb_id: %r", raw)
+        return body
+    failed = state.vn_failed.get(vid)
+    if vid == state.vid or (failed and time.monotonic() - failed < RETRY_FAILED_VN):
+        return body
+    async with state.vn_lock:
+        if vid == state.vid:
+            return body
+        log.info("Client switched game: %s -> %s", state.vid or "-", vid)
+        try:
+            await asyncio.to_thread(state.load_vn, vid)
+        except (ValueError, OSError, vndb.VndbError) as e:
+            state.vn_failed[vid] = time.monotonic()
+            log.warning("could not load %s (%s); keeping %s", vid, e, state.vid or "no VN")
+    return body
+
+
 async def handle_chat(request: web.Request) -> web.StreamResponse:
     state = request.app[STATE]
     raw = await request.read()
@@ -452,6 +491,7 @@ async def handle_chat(request: web.Request) -> web.StreamResponse:
         body = json.loads(raw) if raw else {}
     except json.JSONDecodeError:
         return web.json_response({"error": {"message": "invalid JSON"}}, status=400)
+    body = await follow_client_vn(state, body)
     state.stats["requests"] += 1
     t0 = time.monotonic()
     body, names, post = rewrite_body(body, state)

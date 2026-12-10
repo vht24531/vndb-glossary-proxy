@@ -6,7 +6,7 @@ import shutil
 import pytest
 from conftest import chat_body
 
-from vndb_glossary_proxy.proxy import Settings, State, build_app
+from vndb_glossary_proxy.proxy import STATE, Settings, State, build_app
 
 
 async def test_injects_only_mentioned_characters(make_client, upstream):
@@ -265,3 +265,48 @@ def test_speaker_note(line, speaker):
         assert "no speaker name. Do not add one." in note
     else:
         assert "no speaker name and no 「」: reply without quotation marks." in note
+
+
+async def test_client_vndb_id_switches_vn(make_client, upstream):
+    """LunaTranslator sends the attached game's VNDB id; the proxy follows it."""
+    client = await make_client("v48121", memory=0)
+    body = {**chat_body("さつき「おはよう」"), "vndb_id": 11928}
+    r = await client.post("/v1/chat/completions", json=body)
+    assert r.status == 200
+    sent = upstream.seen[-1]["body"]
+    assert "vndb_id" not in sent  # never forwarded upstream
+    assert "Asakura Satsuki" in sent["messages"][0]["content"]
+    status = await (await client.get("/status")).json()
+    assert status["vn"] == "v11928"
+
+
+@pytest.mark.parametrize("vid", [0, "", None, "0"])
+async def test_client_vndb_id_zero_keeps_vn(make_client, upstream, vid):
+    """0 = Luna has no id for this game (or no game attached): keep the current VN."""
+    client = await make_client("v11928", memory=0)
+    body = {**chat_body("さつき「おはよう」"), "vndb_id": vid}
+    await client.post("/v1/chat/completions", json=body)
+    assert "vndb_id" not in upstream.seen[-1]["body"]
+    status = await (await client.get("/status")).json()
+    assert status["vn"] == "v11928"
+
+
+async def test_client_vndb_id_unknown_keeps_vn(make_client, upstream, monkeypatch):
+    """A VN that can't be loaded (offline, bad id) keeps the old one and isn't retried at once."""
+    from vndb_glossary_proxy import vndb
+
+    client = await make_client("v11928", memory=0)
+    calls = []
+
+    def boom(self, vid, refresh=False):
+        calls.append(vid)
+        raise vndb.VndbError("offline")
+
+    monkeypatch.setattr(type(client.server.app[STATE].store), "fetch", boom)
+    for _ in range(3):
+        body = {**chat_body("さつき「おはよう」"), "vndb_id": "v99999"}
+        r = await client.post("/v1/chat/completions", json=body)
+        assert r.status == 200
+    assert calls == ["v99999"]
+    status = await (await client.get("/status")).json()
+    assert status["vn"] == "v11928"
