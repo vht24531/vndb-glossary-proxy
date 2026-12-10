@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Run a fixed set of VN lines through the vgp proxy and save the answers + timing,
-# so two models can be compared side by side (only one fits in VRAM at a time).
+# Send 20 fixed VN lines through the running vgp proxy and print the answers
+# with timings. Run it once per model, then paste the output to compare.
 #
-#   bash vn-test.sh plamo      # proxy started with: vgp serve --vn v48121 --format plamo --fix-pronouns --memory 0
-#   bash vn-test.sh gemma      # proxy started with: vgp serve --vn v48121 --memory 0
-#   bash vn-test.sh compare    # side-by-side table of both runs
+#   bash vn-test.sh                 # uses the model LM Studio has loaded
+#   MODEL=<id> bash vn-test.sh      # pick a model when several are loaded
 #
-# Results go to vn-test-<label>.tsv in the current folder. Any label works
-# (e.g. "gemma12b"); compare uses the first two result files it finds, or
-# pass them: bash vn-test.sh compare plamo gemma
-# Env: PROXY=http://127.0.0.1:5678/v1  MODEL=<LM Studio model id> (auto-detected if unset)
+# Start the proxy first, with --memory 0 so test lines don't leak into each other:
+#   PLaMo:           vgp serve --vn v48121 --format plamo --fix-pronouns --memory 0
+#   Hy-MT3:          vgp serve --vn v48121 --format hymt --memory 0
+#   Index-Translate: vgp serve --vn v48121 --format index --memory 0
+#   chat models (Gemma, Inkling...): vgp serve --vn v48121 --memory 0
+# Env: PROXY=http://127.0.0.1:5678/v1
 
 PROXY=${PROXY:-http://127.0.0.1:5678/v1}
-LABEL=${1:-}
 
-# label | context line (source) | context translation | line | what to look for
+# kind | context line (source) | context translation | line | what to look for
 CASES=$(cat <<'EOF'
 names|||笑留「隊長、異常ありません！」|Emiru
 names|||灯ちゃん、こっちにおいで。|Akari-chan
@@ -26,13 +26,13 @@ not-a-name|||まるでお姫様みたいだ。|"princess", no Hime
 pronoun|笑留が部屋に入ってきた。|Emiru entered the room.|そう言って、敬礼した。|she
 pronoun|伊織は窓の外を見ていた。|Iori was looking out the window.|「行くぞ」と言って、立ち上がった。|she
 pronoun|精治が部屋に入ってきた。|Seiji entered the room.|そう言って、微笑んだ。|he
-pronoun|笑留と精治が話している。|Emiru and Seiji are talking.|そう言って、笑った。|ambiguous: either is OK
+pronoun|笑留と精治が話している。|Emiru and Seiji are talking.|そう言って、笑った。|either is OK
 voice|||「べ、別にあんたのために作ったんじゃないんだからね！」|tsundere stutter
-voice|||「お兄ちゃん、今日はどこ行くの？」|keeps Onii-chan
+voice|||「お兄ちゃん、今日はどこ行くの？」|Onii-chan
 voice|||「ふん、貴様ごときに負けるわけがなかろう」|arrogant, archaic
 voice|||「わたくし、こういうのは初めてでして……」|ojou-sama, polite
 voice|||「……ったく、しょうがねえな」|rough male
-voice|||「先輩、それってもしかして……デートのお誘いですか？」|keeps Senpai
+voice|||「先輩、それってもしかして……デートのお誘いですか？」|Senpai
 sfx|||どきどきと胸が高鳴る。|heartbeat SFX in English
 sfx|||ざあざあと雨が降り続いている。|rain, no romaji
 idiom|||彼女の言葉が、胸に刺さったまま抜けない。|natural English
@@ -43,52 +43,8 @@ json_escape() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; printf '%s' "$s"; }
 
 # model ids from /v1/models (LM Studio, llama.cpp, Ollama formats)
 model_ids() {
-  curl -sS --max-time 10 "$PROXY/models" | tr -d '\r\n' | grep -o '"id" *: *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/' | sort -u
-}
-
-pick_model() {
-  [ -n "$MODEL" ] && { echo "$MODEL"; return; }
-  local ids want
-  ids=$(model_ids)
-  case "$LABEL" in
-    plamo*) want=plamo ;;
-    gemma*) want=gemma ;;
-    *) want=$LABEL ;;
-  esac
-  echo "$ids" | grep -i "$want" | grep -vi embed | head -1
-}
-
-run() {
-  local model out sys="You are a translator."
-  model=$(pick_model)
-  if [ -z "$model" ]; then
-    echo "Could not find a model matching '$LABEL'. Models the server lists:"
-    model_ids | sed 's/^/  /'
-    echo "Re-run with MODEL=<id> bash vn-test.sh $LABEL"; exit 1
-  fi
-  echo "Proxy status: $(curl -sS --max-time 5 "${PROXY%/v1}/status" | tr -d '\r\n' | cut -c1-160)"
-  echo "Model: $model"
-  out="vn-test-$LABEL.tsv"
-  printf 'kind\tline\texpect\tanswer\tseconds\n' > "$out"
-
-  # warm-up so model loading isn't counted
-  ask "$model" "[{\"role\":\"system\",\"content\":\"$sys\"},{\"role\":\"user\",\"content\":\"こんにちは。\"}]" > /dev/null
-
-  local n=0 total=0
-  while IFS='|' read -r kind csrc cen line expect; do
-    [ -z "$line" ] && continue
-    local msgs="[{\"role\":\"system\",\"content\":\"$sys\"}"
-    [ -n "$csrc" ] && msgs+=",{\"role\":\"user\",\"content\":\"$(json_escape "$csrc")\"},{\"role\":\"assistant\",\"content\":\"$(json_escape "$cen")\"}"
-    msgs+=",{\"role\":\"user\",\"content\":\"$(json_escape "$line")\"}]"
-    local res ans secs
-    res=$(ask "$model" "$msgs")
-    secs=${res%%$'\t'*}; ans=${res#*$'\t'}
-    case "$ans" in *"<think"*|*"<|channel"*|*"Thinking Process"*) ans="[THINKING LEAKED] $ans" ;; esac
-    printf '%s\t%s\t%s\t%s\t%s\n' "$kind" "$line" "$expect" "$ans" "$secs" >> "$out"
-    printf '%-10s %5ss  %s\n           -> %s\n' "$kind" "$secs" "$line" "$ans"
-    n=$((n+1)); total=$(awk -v a="$total" -v b="$secs" 'BEGIN{print a+b}')
-  done <<< "$CASES"
-  echo; echo "$n lines, average $(awk -v t="$total" -v n="$n" 'BEGIN{printf "%.2f", t/n}') s/line. Saved to $out"
+  curl -sS --max-time 10 "$PROXY/models" | tr -d '\r\n' | grep -o '"id" *: *"[^"]*"' |
+    sed 's/.*"\([^"]*\)"$/\1/' | grep -vi embed | sort -u
 }
 
 # prints "<seconds>\t<answer>"
@@ -106,29 +62,41 @@ ask() {
   printf '%s\t%s' "${secs:-0}" "$content"
 }
 
-compare() {
-  local a=${2:-} b=${3:-} files
-  if [ -z "$a" ] || [ -z "$b" ]; then
-    files=$(ls -tr vn-test-*.tsv 2>/dev/null | head -2)   # oldest first = run order
-    a=$(echo "$files" | sed -n 1p | sed 's/^vn-test-//; s/\.tsv$//')
-    b=$(echo "$files" | sed -n 2p | sed 's/^vn-test-//; s/\.tsv$//')
+IDS=$(model_ids)
+if [ -z "${MODEL:-}" ]; then
+  MODEL=$(printf '%s\n' "$IDS" | head -1)
+  if [ "$(printf '%s\n' "$IDS" | grep -c .)" -gt 1 ]; then
+    echo "Note: several models listed, using '$MODEL'. Others:"
+    printf '%s\n' "$IDS" | sed 's/^/  /'
+    echo "Pick one with: MODEL=<id> bash vn-test.sh"; echo
   fi
-  [ -f "vn-test-$a.tsv" ] && [ -f "vn-test-$b.tsv" ] || { echo "Need two result files (vn-test-<label>.tsv). Found: $(ls vn-test-*.tsv 2>/dev/null)"; exit 1; }
-  awk -F'\t' -v A="$a" -v B="$b" '
-    FNR==1 { next }
-    NR==FNR { ans[FNR]=$4; t[FNR]=$5; next }
-    {
-      printf "[%s] %s   (expect: %s)\n", $1, $2, $3
-      printf "  %-8s %5ss  %s\n", A, t[FNR], ans[FNR]
-      printf "  %-8s %5ss  %s\n\n", B, $5, $4
-      ta+=t[FNR]; tb+=$5; n++
-    }
-    END { printf "Average per line: %s %.2f s, %s %.2f s\n", A, ta/n, B, tb/n }
-  ' "vn-test-$a.tsv" "vn-test-$b.tsv"
-}
+fi
+if [ -z "$MODEL" ]; then
+  echo "No model found at $PROXY/models. Is the proxy running and a model loaded in LM Studio?"
+  exit 1
+fi
 
-case "$LABEL" in
-  "" ) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
-  compare ) compare "$@" ;;
-  * ) run ;;
-esac
+STATUS=$(curl -sS --max-time 5 "${PROXY%/v1}/status" | tr -d '\r\n')
+fmt=$(printf '%s' "$STATUS" | grep -o '"format": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
+fixp=$(printf '%s' "$STATUS" | grep -o '"fix_pronouns": *[a-z]*' | sed 's/.*: *//')
+vn=$(printf '%s' "$STATUS" | grep -o '"vn": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
+
+echo "=== vn-test | model: $MODEL | format: ${fmt:-?} | fix-pronouns: ${fixp:-?} | vn: ${vn:-none}"
+SYS="You are a translator."
+ask "$MODEL" "[{\"role\":\"system\",\"content\":\"$SYS\"},{\"role\":\"user\",\"content\":\"こんにちは。\"}]" > /dev/null  # warm-up
+
+n=0; total=0; leaks=0
+while IFS='|' read -r kind csrc cen line expect; do
+  [ -z "$line" ] && continue
+  msgs="[{\"role\":\"system\",\"content\":\"$SYS\"}"
+  [ -n "$csrc" ] && msgs+=",{\"role\":\"user\",\"content\":\"$(json_escape "$csrc")\"},{\"role\":\"assistant\",\"content\":\"$(json_escape "$cen")\"}"
+  msgs+=",{\"role\":\"user\",\"content\":\"$(json_escape "$line")\"}]"
+  res=$(ask "$MODEL" "$msgs")
+  secs=${res%%$'\t'*}; ans=${res#*$'\t'}
+  case "$ans" in *"<think"*|*"<|channel"*|*"Thinking Process"*) ans="[THINKING LEAKED] $ans"; leaks=$((leaks+1)) ;; esac
+  n=$((n+1)); total=$(awk -v a="$total" -v b="$secs" 'BEGIN{print a+b}')
+  ctx=""; [ -n "$csrc" ] && ctx=" (after: $csrc)"
+  printf '%2d. [%s] %s%s\n    => %s   (%ss, want: %s)\n' "$n" "$kind" "$line" "$ctx" "$ans" "$secs" "$expect"
+done <<< "$CASES"
+extra=""; [ "$leaks" -gt 0 ] && extra=", thinking leaked: $leaks"
+echo "=== $n lines, average $(awk -v t="$total" -v n="$n" 'BEGIN{printf "%.2f", t/n}') s/line$extra"

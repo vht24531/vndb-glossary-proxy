@@ -109,8 +109,8 @@ vgp list                     # cached VNs
 | `--api-key` | none | bearer key for the backend (env `VGP_API_KEY`). Without it, the client's `Authorization` header is forwarded |
 | `--model` | client's | force a model name |
 | `--mode` | `replace` | `replace`: use vgp's translation prompt instead of the client's. `append`: keep the client's system prompt and add only the glossary |
-| `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: native PFML3 prompt for PLaMo 3 Translate (see below) |
-| `--target-lang` | `en` | target language for `--format plamo` |
+| `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: PLaMo 3 Translate. `hymt`: Tencent Hy-MT3. `index`: bilibili Index-Translate (see below) |
+| `--target-lang` | `en` | target language for the `plamo`/`hymt`/`index` formats |
 | `--fix-pronouns` | off | swap he/she in replies when the line's named characters share one gender (see PLaMo section) |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
 | `--memory` | `5` | keep characters mentioned in the last N lines in the glossary (dialogue after a name usually has no name in it) |
@@ -156,19 +156,34 @@ Before calling the model, the proxy looks at the current line and the 2 previous
 
 Limits: it can be wrong when the subject is someone unnamed it can't see (e.g. a male narrator described in third person right after a female character is named). With this flag on, streamed replies arrive in one piece instead of word by word (a one-line PLaMo reply takes ~0.5 s, so in practice you won't notice). Works with `--format openai` too.
 
-## Comparing two models
+## Hy-MT3 and Index-Translate (`--format hymt`, `--format index`)
 
-`scripts/vn-test.sh` sends 20 fixed lines (names, words that look like names, subject-less pronouns, character voices, SFX) through the running proxy and saves answers and timings, so models that don't fit in VRAM together can be compared one after another:
+[Hy-MT3](https://huggingface.co/tencent/Hy-MT3-7B) (Tencent) and [Index-Translate](https://huggingface.co/IndexTeam/Index-Translate-9B) (bilibili) are translation models with no system prompt. They were trained on one user message in a fixed template, which has slots for terminology and background. The proxy fills those slots, using the templates from the model cards:
+
+- **Terminology:** matched names, plus name + honorific (`灯ちゃん → Akari-chan`) and kinship words in the line (`お兄ちゃん → Onii-chan`). Without these entries both models drop the honorific or write "big brother".
+- **Background:** the gender of each character named in the line or the previous lines, and the client's last 3 context lines.
+- **Index-Translate only:** two style notes (keep each character's voice; keep honorifics in romaji) and `enable_thinking: false`.
+
+```bash
+vgp serve --vn v48121 --format hymt     # LM Studio with Hy-MT3-7B loaded
+vgp serve --vn v48121 --format index    # LM Studio with Index-Translate-9B loaded
+vgp show v48121 "灯ちゃん、こっちにおいで。" --format index   # see the prompt
+```
+
+Tested with the small versions (Hy-MT3-1.8B, Index-Translate-2B, Q4_K_M, llama.cpp) on the 20-line `vn-test.sh` set. Both got every name right, kept "light" and "princess" as words, and produced Onii-chan and Senpai. Both also got all three subject-less pronoun lines right (Emiru → she, Iori → she, Seiji → he) without `--fix-pronouns`. Only characters named in the lines are listed: when the protagonist (male) was always included, the 1.8B model wrote "he" for Emiru and Iori.
+
+## Comparing models
+
+`scripts/vn-test.sh` sends 20 fixed lines through the running proxy and prints each answer with its time. The lines cover names, words that look like names, subject-less pronouns, character voices and SFX. Run it once per model:
 
 ```bash
 vgp serve --vn v48121 --format plamo --fix-pronouns --memory 0    # PLaMo loaded in LM Studio
-bash scripts/vn-test.sh plamo
-vgp serve --vn v48121 --memory 0                                  # Gemma loaded instead
-bash scripts/vn-test.sh gemma
-bash scripts/vn-test.sh compare                                   # side-by-side table
+bash scripts/vn-test.sh
+vgp serve --vn v48121 --memory 0                                  # a chat model (Gemma, ...)
+bash scripts/vn-test.sh
 ```
 
-`--memory 0` keeps characters from one test line leaking into the next.
+`--memory 0` stops characters from one test line leaking into the next. If several models are loaded, choose one with `MODEL=<id> bash scripts/vn-test.sh`.
 
 ## Custom terms
 

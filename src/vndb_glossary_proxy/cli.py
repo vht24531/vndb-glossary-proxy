@@ -12,6 +12,8 @@ from .glossary import Glossary, render_selection
 from .prompt import BASE_PROMPT, build_system_prompt
 from .store import Store
 
+FORMATS = ("openai", "plamo", "hymt", "index")
+
 
 def _add_common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--data-dir", help="where VN data is cached (env VGP_DATA_DIR)")
@@ -66,6 +68,11 @@ def cmd_show(args) -> int:
 
         print(preview_plamo(g, args.text or "", not args.no_traits, "en"))
         return 0
+    if args.format in ("hymt", "index"):
+        from .proxy import preview_instruct
+
+        print(preview_instruct(args.format, g, args.text or "", not args.no_traits, "en"))
+        return 0
     block = render_selection(sel, not args.no_traits)
     print(build_system_prompt(BASE_PROMPT, block) if args.full else (block or "(no matches)"))
     return 0
@@ -110,7 +117,11 @@ def cmd_serve(args) -> int:
     print(f"vndb-glossary-proxy {__version__}")
     print(f"  VN:        {state.vid or '(none — glossary off, base prompt only)'} {state.title}")
     print(f"  Upstream:  {settings.upstream}{'  (API key set)' if settings.api_key else ''}")
-    mode = "plamo (PFML3 prompt)" if settings.format == "plamo" else settings.mode
+    mode = {
+        "plamo": "plamo (PFML3 prompt)",
+        "hymt": "hymt (Hy-MT3 translation prompt)",
+        "index": "index (Index-Translate instTrans prompt)",
+    }.get(settings.format, settings.mode)
     print(f"  Mode:      {mode}{'  model=' + settings.model if settings.model else ''}")
     print(f"  Listening: {url}  ->  set your client's API base to {url}/v1")
     print(f'  Switch VN: curl -X POST {url}/vn -d \'{{"vndb_id":"v12345"}}\'')
@@ -144,13 +155,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument(
         "--format",
-        choices=("openai", "plamo"),
+        choices=FORMATS,
         default="openai",
         help="openai: system-prompt glossary for chat models (default). "
-        "plamo: native PFML3 glossary/context for PLaMo 3 Translate",
+        "plamo: native PFML3 glossary/context for PLaMo 3 Translate. "
+        "hymt: Tencent Hy-MT3 translation prompt. "
+        "index: bilibili Index-Translate instTrans prompt",
     )
     s.add_argument(
-        "--target-lang", default="en", help="target language code for --format plamo (default en)"
+        "--target-lang",
+        default="en",
+        help="target language code for the plamo/hymt/index formats (default en)",
     )
     s.add_argument(
         "--fix-pronouns",
@@ -187,7 +202,10 @@ def build_parser() -> argparse.ArgumentParser:
     sh.add_argument("--full", action="store_true", help="print the full system prompt")
     sh.add_argument("--no-traits", action="store_true")
     sh.add_argument(
-        "--format", choices=("openai", "plamo"), default="openai", help="show the PFML3 prompt"
+        "--format",
+        choices=FORMATS,
+        default="openai",
+        help="show the prompt in this format (default openai)",
     )
     _add_common(sh)
     sh.set_defaults(func=cmd_show)

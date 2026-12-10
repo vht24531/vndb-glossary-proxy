@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 import aiohttp
 from aiohttp import web
 
-from . import plamo, pronouns, vndb
+from . import instruct, plamo, pronouns, vndb
 from .glossary import Glossary, render_selection
 from .prompt import BASE_PROMPT, build_system_prompt
 from .store import Store
@@ -42,7 +42,7 @@ class Settings:
     api_key: str | None = None
     model: str | None = None
     mode: str = "replace"  # replace | append
-    format: str = "openai"  # openai | plamo
+    format: str = "openai"  # openai | plamo | hymt | index
     target_lang: str = "en"
     fix_pronouns: bool = False  # rewrite he/she in replies (see pronouns.py)
     spoilers: int = 0
@@ -132,6 +132,39 @@ def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], str |
     return body, names, fix
 
 
+def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], str | None]:
+    """One user message in Hy-MT3's / Index-Translate's trained template."""
+    s = state.settings
+    history, current = plamo.split_turns(body["messages"], message_text)
+    sel = None
+    names: list[str] = []
+    fix = None
+    if state.glossary is not None and current:
+        turns = [src for src, _ in history] + [current]
+        sel = _select(state, turns)
+        # Only people named in these lines: the always-included protagonist
+        # makes small translation models pick his pronoun for everyone.
+        named_text = "\n".join(turns[-CONTEXT_USER_MESSAGES:])
+        named = {c.id for c in state.glossary.match(named_text).characters}
+        sel.characters = [c for c in sel.characters if c.id in named]
+        names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
+        if s.fix_pronouns:
+            fix, _ = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
+    prompt = instruct.build_prompt(
+        s.format, state.glossary, sel, current, history, s.target_lang, s.traits
+    )
+    body = dict(body)
+    body["messages"] = [{"role": "user", "content": prompt}]
+    if s.format == "index":
+        # The model card disables thinking; LM Studio ignores unknown fields.
+        kwargs = dict(body.get("chat_template_kwargs") or {})
+        kwargs.setdefault("enable_thinking", False)
+        body["chat_template_kwargs"] = kwargs
+    if s.model:
+        body["model"] = s.model
+    return body, names, fix
+
+
 def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]:
     """Return (request body with our prompt, matched names, pronoun fix 'm'/'f'/None)."""
     s = state.settings
@@ -140,6 +173,8 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         return body, [], None
     if s.format == "plamo":
         return rewrite_body_plamo(body, state)
+    if s.format in instruct.FORMATS:
+        return rewrite_body_instruct(body, state)
     client_system = "\n\n".join(message_text(m) for m in messages if m.get("role") == "system")
     rest = [m for m in messages if m.get("role") != "system"]
 
@@ -341,6 +376,8 @@ async def handle_preview(request: web.Request) -> web.Response:
     s = state.settings
     if s.format == "plamo":
         prompt = preview_plamo(state.glossary, text, s.traits, s.target_lang)
+    elif s.format in instruct.FORMATS:
+        prompt = preview_instruct(s.format, state.glossary, text, s.traits, s.target_lang)
     else:
         block = render_selection(state.glossary.match(text), s.traits) if state.glossary else ""
         prompt = build_system_prompt(s.base_prompt, block, None, "replace")
@@ -355,6 +392,13 @@ def preview_plamo(glossary: Glossary | None, text: str, traits: bool, target_lan
         context = plamo.context_text(sel) if traits else ""
     prompt = plamo.build_prompt([], text, pairs, context, target_lang=target_lang)
     return prompt.replace(plamo.TAG, "\n" + plamo.TAG).strip()
+
+
+def preview_instruct(
+    fmt: str, glossary: Glossary | None, text: str, traits: bool, target_lang: str
+) -> str:
+    sel = glossary.match(text) if glossary is not None else None
+    return instruct.build_prompt(fmt, glossary, sel, text, [], target_lang, traits)
 
 
 def build_app(state: State) -> web.Application:
