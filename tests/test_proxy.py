@@ -186,7 +186,7 @@ async def test_reasoning_off_for_local_backend(make_client, upstream):
     await client.post("/v1/chat/completions", json=chat_body("さつき「おはよう」"))
     sent = upstream.seen[-1]["body"]
     assert sent["reasoning_effort"] == "none"
-    assert sent["chat_template_kwargs"] == {"enable_thinking": False}
+    assert sent["chat_template_kwargs"] == {"enable_thinking": False, "reasoning_effort": "none"}
 
 
 async def test_reasoning_keep_and_client_values_win(make_client, upstream):

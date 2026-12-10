@@ -229,12 +229,16 @@ def disable_thinking(body: dict) -> dict:
     tokens per line, which is slow and can use up max_tokens before any
     translation appears. reasoning_effort "none" is what LM Studio reads on
     /v1/chat/completions; chat_template_kwargs is what llama.cpp and vLLM pass
-    to the model's chat template. Values the client set itself are kept.
+    to the model's chat template. Some templates (Inkling 2) read only
+    reasoning_effort, and llama.cpp drops a top-level "none" before the
+    template sees it (llama.cpp #32753), so it goes in the kwargs as well.
+    Values the client set itself are kept.
     """
     body = dict(body)
     body.setdefault("reasoning_effort", "none")
     kwargs = dict(body.get("chat_template_kwargs") or {})
     kwargs.setdefault("enable_thinking", False)
+    kwargs.setdefault("reasoning_effort", "none")
     body["chat_template_kwargs"] = kwargs
     return body
 

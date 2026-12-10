@@ -95,7 +95,7 @@ async def test_index_format_through_proxy(make_client, upstream):
     prompt = sent["messages"][0]["content"]
     assert "精治→Seiji" in prompt
     assert "海堂精治 (Kaidou Seiji): 男性，用 he/him" in prompt
-    assert sent["chat_template_kwargs"] == {"enable_thinking": False}
+    assert sent["chat_template_kwargs"] == {"enable_thinking": False, "reasoning_effort": "none"}
 
 
 async def test_instruct_preview(make_client):
