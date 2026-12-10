@@ -221,6 +221,8 @@ def speaker_note(line: str) -> str:
     m = _SPEAKER_RE.match(line)
     if m and line.count("「") + line.count("『") == 1:
         return f'# This line\nIt starts with the speaker name {m.group(1)}: write it as Name: "…".'
+    if "「" not in line and "『" not in line:
+        return "# This line\nIt has no speaker name and no 「」: reply without quotation marks."
     return "# This line\nIt has no speaker name. Do not add one."
 
 

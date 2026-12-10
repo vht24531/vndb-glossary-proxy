@@ -259,5 +259,7 @@ def test_speaker_note(line, speaker):
     note = speaker_note(line)
     if speaker:
         assert f"speaker name {speaker}:" in note
-    else:
+    elif "「" in line or "『" in line:
         assert "no speaker name. Do not add one." in note
+    else:
+        assert "no speaker name and no 「」: reply without quotation marks." in note
