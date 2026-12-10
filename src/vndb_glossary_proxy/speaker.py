@@ -51,7 +51,51 @@ _QUOTE_THEN_NAME = re.compile(rf"^\s*([「『].*[」』])\s*{_BR}\s*$", re.S)
 _NAME_THEN_TEXT = re.compile(rf"^\s*{_BR}\s*(\S.*)$", re.S)
 # Narration and a speaker line merged into one message: 「…」【name】 at the end.
 _TAIL_SPEAKER = re.compile(rf"^(.*?[。！？!?…）)」』])\s*([「『][^「『]*[」』])\s*{_BR}\s*$", re.S)
-_QUOTE_THEN_BARE = re.compile(r"^\s*([「『].*[」』])\s*(\S{1,12})\s*$", re.S)
+
+# Text after the last sentence end: 「…」教師, …出来る。教師, …なかった。拓海生徒D生徒E拓海.
+# A name hook's output (with no brackets) ends up there when Luna merges hooks,
+# and while skipping it collects the names of several lines at once.
+_SENT_END = "。！？!?…」』）)"
+_HIRAGANA = re.compile(r"[\u3041-\u309f]")
+_KANJI_OR_LATIN = re.compile(r"[\u3400-\u9fff\uf900-\ufaffA-Za-zＡ-Ｚａ-ｚ]")
+_PUNCT = re.compile(r"[、。，．,.!?！？…‥「」『』（）()〈〉《》【】〔〕［］\[\]：:・\s]")
+
+
+def _tail(flat: str) -> tuple[str, str] | None:
+    """(text up to the last sentence end, what follows) or None."""
+    i = max(flat.rfind(ch) for ch in _SENT_END)
+    if i < 0 or i == len(flat) - 1:
+        return None
+    return flat[: i + 1], flat[i + 1 :]
+
+
+def _segments(rest: str, glossary: Glossary | None) -> bool:
+    """True if `rest` is a run of character name forms (拓海, 深町かおり...)."""
+    if glossary is None:
+        return False
+    forms = sorted({t.ja for t in glossary.terms if t.char is not None}, key=len, reverse=True)
+    i = 0
+    while i < len(rest):
+        f = next((f for f in forms if rest.startswith(f, i)), None)
+        if f is None:
+            return False
+        i += len(f)
+    return True
+
+
+def stray_names(rest: str, glossary: Glossary | None) -> bool:
+    """Does `rest` look like name-hook output rather than text?
+
+    Known character names, or a short label without kana-only words or
+    punctuation (教師, 生徒D). Katakana-only (ガチャ) and hiragana words stay
+    text, so sound effects after a sentence are never dropped.
+    """
+    if not rest or len(rest) > 16 or _PUNCT.search(rest):
+        return False
+    if _segments(rest, glossary):
+        return True
+    return not _HIRAGANA.search(rest) and bool(_KANJI_OR_LATIN.search(rest)) and len(rest) <= 12
+
 
 # CJK text, kana, full-width punctuation and brackets: no spaces between these.
 _CJK = r"\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef【】〔〕「」『』"
@@ -114,6 +158,10 @@ def _join_dialogue(lines: list[str]) -> str:
     return said
 
 
+def _one_quote(said: str) -> bool:
+    return said.count("「") + said.count("『") == 1
+
+
 def _is_speech(said: str) -> bool:
     """Only a quote (「…」「…」), or bare text without quotes: not narration + quote."""
     if not any(q in said for q in "「『」』"):
@@ -138,9 +186,10 @@ def split(text: str, glossary: Glossary | None = None) -> tuple[str, str] | None
     m = _NAME_THEN_TEXT.match(flat)
     if m and not any(ch in m.group(2) for ch in _OPEN):
         return "".join(m.group(1).split()), _join_dialogue([m.group(2)])
-    m = _QUOTE_THEN_BARE.match(flat)
-    if m and name_line(m.group(2), glossary) and glossary is not None:
-        return m.group(2), m.group(1)
+    t = _tail(flat)
+    if t and t[0][0] in "「『" and _is_speech(t[0]) and _one_quote(t[0]):
+        if stray_names(t[1], glossary) and (name_line(t[1], glossary) or len(t[1]) <= 8):
+            return t[1], t[0]  # 「…」教師: the name hook of this very line
     m = _INLINE.match(flat)
     if m and flat.count("「") + flat.count("『") == 1:
         return m.group(1), m.group(2)
@@ -156,6 +205,15 @@ def merged(text: str, glossary: Glossary | None = None) -> str:
     m = _TAIL_SPEAKER.match(flat)
     if m:  # keep the narration, put the name before its quote; the model writes it
         return f"{m.group(1)}{''.join(m.group(3).split())}{m.group(2)}"
+    t = _tail(flat)
+    if t and stray_names(t[1], glossary):
+        head, rest = t
+        q = max(head.rfind("「"), head.rfind("『"))
+        single = name_line(rest, glossary) or len(rest) <= 8
+        if q > 0 and head[-1] in "」』" and _one_quote(head[q:]) and single:
+            return f"{head[:q]}{rest}{head[q:]}"  # narration, then 教師「…」
+        # Several lines merged (fast skipping): the names belong to other lines.
+        return head
     return flat
 
 

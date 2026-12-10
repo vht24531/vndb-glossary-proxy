@@ -196,3 +196,28 @@ async def test_filter_line_breaks_makes_no_difference(make_client, upstream, fmt
     off = upstream.seen[-1]["body"]["messages"]
     await client.post("/v1/chat/completions", json=chat_body(" ".join(text.split("\n"))))
     assert upstream.seen[-1]["body"]["messages"] == off
+
+
+# Kyonyuu Reijou MC Gakuen (v18259): a name hook without brackets. While
+# skipping, Luna merges several lines and their names into one message.
+@pytest.mark.parametrize(
+    ("text", "flat"),
+    [
+        (
+            "肩身が狭いものだとは全 く思いも寄らなかった。 拓海生徒D生徒E拓海",
+            "肩身が狭いものだとは全く思いも寄らなかった。",
+        ),
+        ("親元を離れて暮らすことが出来る。 教師", "親元を離れて暮らすことが出来る。"),
+        ("「はい、みなさん席について」 教師", "教師「はい、みなさん席について」"),
+        ("「うん」\n拓海", "拓海「うん」"),
+        ("そう思った。 「行くぞ」 拓海", "そう思った。拓海「行くぞ」"),
+        ("扉が開いた。 ガチャ", "扉が開いた。ガチャ"),  # katakana SFX stays
+        ("彼女は笑った。 そして", "彼女は笑った。そして"),  # hiragana word stays
+    ],
+)
+def test_bare_name_hooks(glossary, text, flat):
+    assert speaker.merged(text, glossary("v18259")) == flat
+
+
+def test_bare_known_name_gets_label(glossary):
+    assert speaker.parse("「うん」 拓海", glossary("v18259"), "given").label == "Takumi"
