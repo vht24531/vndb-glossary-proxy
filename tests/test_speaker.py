@@ -27,9 +27,9 @@ KAORI = "【深町 かおり】"
             "「うん。悟くんも大人っぽくなったなぁ、って\n思っていたの」\n【深町 かおり】",
             "深町かおり「うん。悟くんも大人っぽくなったなぁ、って思っていたの」",
         ),
-        ("「おはよう」\nおはよう", None),  # bare word that is no name: untouched
-        ("「おはよう」\n「元気？」", None),  # two dialogue lines, no name
-        ("【かおり】\n【悟】", None),  # two names
+        ("「おはよう」\nおはよう", "「おはよう」おはよう"),  # no name: lines just joined
+        ("「おはよう」\n「元気？」", "「おはよう」「元気？」"),  # two dialogue lines, no name
+        ("【かおり】\n【悟】", "【かおり】【悟】"),  # two names: no speaker
         ("さつき「おはよう」", "さつき「おはよう」"),  # already one line
         ("そう言って「はい」と答えた。", None),  # narration with a quote
         ("本当？「うん」", None),  # a question, not a name
@@ -128,3 +128,71 @@ async def test_no_speaker_untouched(make_client, upstream):
     upstream.state["reply"] = "Turn off the light."
     r = await client.post("/v1/chat/completions", json=chat_body("灯を消して。"))
     assert (await r.json())["choices"][0]["message"]["content"] == "Turn off the light."
+
+
+# The same line in every layout a game or Luna's settings can produce.
+SATORU = [
+    "深町悟「あっ、はい。お願いします」",
+    "「あっ、はい。お願いします」\n【深町 悟】",  # separate name hook (Luna default)
+    "「あっ、はい。お願いします」 【深町 悟】",  # Filter Line Breaks on
+    "「あっ、はい。お願いします」【深町 悟】",
+    "【深町 悟】\n「あっ、はい。お願いします」",  # name hook selected first
+    "【深町 悟】 「あっ、はい。お願いします」",
+    "「あっ、はい。\nお願いします」\n【深町 悟】",  # game broke the sentence
+    "「あっ、はい。 お願いします」 【深町 悟】",  # ... and Filter Line Breaks on
+]
+
+
+@pytest.mark.parametrize("text", SATORU)
+def test_every_layout_same_result(glossary, text):
+    g = glossary("v11928")
+    assert speaker.merged(text, g) == "深町悟「あっ、はい。お願いします」"
+    assert speaker.parse(text, g, "given").label == "Satoru"
+
+
+@pytest.mark.parametrize(
+    ("text", "flat"),
+    [
+        (
+            "本当の両親以上に、\n優しく温かく見守りながら。",
+            "本当の両親以上に、優しく温かく見守りながら。",
+        ),
+        (
+            "本当の両親以上に、 優しく温かく見守りながら。",
+            "本当の両親以上に、優しく温かく見守りながら。",
+        ),
+        ("Hello\nworld", "Hello world"),
+        # narration + a speaker line in one message: the name moves to its quote
+        (
+            "嬉しかったくらいだ。 「ありがとう、悟くん。」 【深町 かおり】",
+            "嬉しかったくらいだ。深町かおり「ありがとう、悟くん。」",
+        ),
+        (
+            "嬉しかったくらいだ。\n「ありがとう、悟くん。」\n【深町 かおり】",
+            "嬉しかったくらいだ。深町かおり「ありがとう、悟くん。」",
+        ),
+    ],
+)
+def test_narration_layout_independent(glossary, text, flat):
+    g = glossary("v11928")
+    assert speaker.merged(text, g) == flat
+    assert speaker.parse(text, g) is None  # no label: the model handles it in context
+
+
+LAYOUTS_OFF = [
+    "「あっ、はい。お願いします」\n【深町 悟】",
+    "「うん。悟くんも大人っぽくなったなぁ、って\n思っていたの」\n【深町 かおり】",
+    "本当の両親以上に、\n優しく温かく見守りながら。",
+    "嬉しかったくらいだ。\n「ありがとう、悟くん。あとはやっておくから」\n【深町 かおり】",
+]
+
+
+@pytest.mark.parametrize("fmt", ["openai", "plamo", "hymt", "index"])
+@pytest.mark.parametrize("text", LAYOUTS_OFF)
+async def test_filter_line_breaks_makes_no_difference(make_client, upstream, fmt, text):
+    """Luna's Filter Line Breaks on (lines joined by spaces) or off: same request upstream."""
+    client = await make_client("v11928", format=fmt, memory=0)
+    await client.post("/v1/chat/completions", json=chat_body(text))
+    off = upstream.seen[-1]["body"]["messages"]
+    await client.post("/v1/chat/completions", json=chat_body(" ".join(text.split("\n"))))
+    assert upstream.seen[-1]["body"]["messages"] == off

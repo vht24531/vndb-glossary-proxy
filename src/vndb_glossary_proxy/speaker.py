@@ -1,11 +1,17 @@
 """Speaker names: find them in the source line, render them ourselves.
 
-VN text hooks deliver the speaker in several shapes:
-- one line, 深町かおり「…」
-- a separate name hook, which Luna joins to the text hook with a line break in
-  hook-selection order: 「…」\\n【深町 かおり】 or 【深町 かおり】\\n「…」
-- the dialogue itself can span several lines when the game breaks it:
-  「うん。悟くんも大人っぽくなったなぁ、って\\n思っていたの」\\n【深町 かおり】
+VN text hooks deliver the speaker in several shapes, and Luna's settings change
+them again (Filter Line Breaks joins lines with a space or nothing, the
+multi-hook separator is a line break by default). All of these are the same line:
+
+    深町かおり「…」
+    「…」\\n【深町 かおり】         【深町 かおり】\\n「…」
+    「…」 【深町 かおり】           【深町 かおり】「…」
+    「うん。…って\\n思っていたの」\\n【深町 かおり】   (the game broke the sentence)
+
+normalize() first removes the layout differences (game line breaks, the spaces
+Filter Line Breaks puts between Japanese text), so the result doesn't depend on
+the game or on Luna's settings.
 
 parse() finds the name and the dialogue. For a known character the proxy
 sends only the dialogue to the model and puts the name in front of the reply
@@ -33,6 +39,42 @@ _INLINE = re.compile(
     r"^\s*([^\s「『」』。、！？!?…【】]{1,12}|[？?・･]{1,6})\s*([「『].*[」』])\s*$", re.S
 )
 _UNKNOWN = re.compile(r"^[？?・･…]+$")
+
+_OPEN = "【〔［["
+_CLOSE = "】〕］]"
+_NOT_NAME = re.escape(_OPEN + _CLOSE) + "「」『』。、\n"
+_BR = rf"[{re.escape(_OPEN)}]\s*([^{_NOT_NAME}]{{1,16}}?)\s*[{re.escape(_CLOSE)}]"
+# One line: 「…」 【name】 or 【name】 「…」 (Filter Line Breaks on, or a game that
+# prints both together). The quote must be the whole rest of the line, so
+# narration「…」【name】 is left alone.
+_QUOTE_THEN_NAME = re.compile(rf"^\s*([「『].*[」』])\s*{_BR}\s*$", re.S)
+_NAME_THEN_TEXT = re.compile(rf"^\s*{_BR}\s*(\S.*)$", re.S)
+# Narration and a speaker line merged into one message: 「…」【name】 at the end.
+_TAIL_SPEAKER = re.compile(rf"^(.*?[。！？!?…）)」』])\s*([「『][^「『]*[」』])\s*{_BR}\s*$", re.S)
+_QUOTE_THEN_BARE = re.compile(r"^\s*([「『].*[」』])\s*(\S{1,12})\s*$", re.S)
+
+# CJK text, kana, full-width punctuation and brackets: no spaces between these.
+_CJK = r"\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef【】〔〕「」『』"
+_CJK_GAP = re.compile(rf"(?<=[{_CJK}]) +(?=[{_CJK}])")
+
+
+def normalize(text: str) -> str:
+    """One line, no layout: the same text whatever the game or Luna settings.
+
+    Line breaks inside a message are layout (the game wrapping a sentence, or
+    Luna joining hooks), so lines are joined - without a space between
+    Japanese text, with one between Latin words. Spaces that Filter Line
+    Breaks put between Japanese text go too. A name hook on its own line is
+    kept apart by split() before this is applied.
+    """
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines:
+        return text
+    out = lines[0]
+    for ln in lines[1:]:
+        latin = out[-1].isascii() and out[-1].isalnum() and ln[0].isascii() and ln[0].isalnum()
+        out += (" " if latin else "") + ln
+    return _CJK_GAP.sub("", out)
 
 
 @dataclass
@@ -72,27 +114,49 @@ def _join_dialogue(lines: list[str]) -> str:
     return said
 
 
+def _is_speech(said: str) -> bool:
+    """Only a quote (「…」「…」), or bare text without quotes: not narration + quote."""
+    if not any(q in said for q in "「『」』"):
+        return True
+    return said[0] in "「『" and said[-1] in "」』"
+
+
 def split(text: str, glossary: Glossary | None = None) -> tuple[str, str] | None:
     """(name_ja, dialogue) if the message has a speaker name, else None."""
-    lines = [ln for ln in text.split("\n") if ln.strip()]
+    lines = [ln for ln in text.splitlines() if ln.strip()]
     if len(lines) >= 2:
-        # Name hook first or last; everything else is the dialogue.
+        # A name line first or last (separate name hook); the rest is the dialogue.
         for name_i, rest in ((len(lines) - 1, lines[:-1]), (0, lines[1:])):
             name = name_line(lines[name_i], glossary)
-            if name and not any(name_line(r, glossary) for r in rest):
-                return name, _join_dialogue(rest)
-        return None
-    if len(lines) == 1:
-        m = _INLINE.match(lines[0])
-        if m and lines[0].count("「") + lines[0].count("『") == 1:
-            return m.group(1), m.group(2)
+            said = normalize("\n".join(rest))
+            if name and not any(name_line(r, glossary) for r in rest) and _is_speech(said):
+                return name, _join_dialogue([said])
+    flat = normalize(text)
+    m = _QUOTE_THEN_NAME.match(flat)
+    if m:
+        return "".join(m.group(2).split()), m.group(1)
+    m = _NAME_THEN_TEXT.match(flat)
+    if m and not any(ch in m.group(2) for ch in _OPEN):
+        return "".join(m.group(1).split()), _join_dialogue([m.group(2)])
+    m = _QUOTE_THEN_BARE.match(flat)
+    if m and name_line(m.group(2), glossary) and glossary is not None:
+        return m.group(2), m.group(1)
+    m = _INLINE.match(flat)
+    if m and flat.count("「") + flat.count("『") == 1:
+        return m.group(1), m.group(2)
     return None
 
 
 def merged(text: str, glossary: Glossary | None = None) -> str:
-    """The message as one Name「…」 line (unchanged when it has no speaker)."""
+    """The message as one line: Name「…」 when it has a speaker, else normalize()d."""
     sp = split(text, glossary)
-    return f"{sp[0]}{sp[1]}" if sp else text
+    if sp:
+        return f"{sp[0]}{sp[1]}"
+    flat = normalize(text)
+    m = _TAIL_SPEAKER.match(flat)
+    if m:  # keep the narration, put the name before its quote; the model writes it
+        return f"{m.group(1)}{''.join(m.group(3).split())}{m.group(2)}"
+    return flat
 
 
 def _terms_for(name_ja: str, glossary: Glossary) -> list[Term]:

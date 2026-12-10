@@ -188,6 +188,20 @@ bash scripts/vn-test.sh
 
 `--memory 0` stops characters from one test line leaking into the next. If several models are loaded, choose one with `MODEL=<id> bash scripts/vn-test.sh`.
 
+## Recommended setup (same for every game)
+
+**LunaTranslator**
+- Select every hook that carries text, including a separate name hook (【深町 かおり】) if the game has one. The order doesn't matter.
+- Text processing: leave everything at default. **Filter Line Breaks on or off gives the same result**, because the proxy removes the layout itself.
+- Translator: custom OpenAI-compatible API, base `http://127.0.0.1:5678/v1`, any model name, 2 context lines, streaming on. Leave the prompt fields empty (the proxy writes the prompt).
+
+**Proxy**
+```shell
+vgp serve --vn <vndb id>                               # Gemma 4 / any chat model
+vgp serve --vn <vndb id> --format plamo --fix-pronouns # PLaMo 3 Translate
+```
+Optional: `--speaker given|source|full|none`, `--honorifics keep|english`.
+
 ## Speaker names (`--speaker`)
 
 The proxy finds the speaker itself and writes the name in front of the translation, so every model and every line shows it the same way. It recognises:
@@ -195,6 +209,9 @@ The proxy finds the speaker itself and writes the name in front of the translati
 - one line: `深町かおり「…」`
 - a separate name hook, before or after the text (Luna joins hooks with a line break): `「…」` + `【深町 かおり】`
 - dialogue the game breaks over several lines: `「うん。…って` + `思っていたの」` + `【深町 かおり】`
+- any of these joined by spaces instead of line breaks (Luna's Filter Line Breaks)
+
+Line breaks inside a message are treated as layout and joined, and so are the spaces Filter Line Breaks puts between Japanese text, so each game and Luna setting sends the same text to the model.
 
 Only the dialogue goes to the model, with a note saying who speaks, so it still gets the voice and pronouns right. Then the proxy adds the label:
 
