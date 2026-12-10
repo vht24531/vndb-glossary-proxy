@@ -3,6 +3,7 @@
 import json
 import shutil
 
+import pytest
 from conftest import chat_body
 
 from vndb_glossary_proxy.proxy import Settings, State, build_app
@@ -238,3 +239,25 @@ async def test_prompt_keeps_speaker_names(make_client, upstream):
     system = upstream.seen[-1]["body"]["messages"][0]["content"]
     assert 'keep it as Name: "…"' in system
     assert "no speaker labels" not in system
+
+
+@pytest.mark.parametrize(
+    ("line", "speaker"),
+    [
+        ("輝夜「うるさい」", "輝夜"),
+        ("笑留「隊長、異常ありません！」", "笑留"),
+        ("  伊織『行くぞ』", "伊織"),
+        ("熊取さん、護衛お願いね。", None),
+        ("「お兄ちゃん」", None),
+        ("そう言って「はい」と答えた。", None),
+        ("灯を消して。", None),
+    ],
+)
+def test_speaker_note(line, speaker):
+    from vndb_glossary_proxy.proxy import speaker_note
+
+    note = speaker_note(line)
+    if speaker:
+        assert f"speaker name {speaker}:" in note
+    else:
+        assert "no speaker name. Do not add one." in note

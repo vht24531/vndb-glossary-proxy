@@ -189,7 +189,7 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         block = render_selection(sel, s.traits)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
     newest = next((message_text(m) for m in reversed(rest) if m.get("role") == "user"), "")
-    block = "\n\n".join(p for p in (block, address_block(state, newest)) if p)
+    block = "\n\n".join(p for p in (block, address_block(state, newest), speaker_note(newest)) if p)
 
     fix = None
     if state.glossary is not None and s.fix_pronouns:
@@ -205,6 +205,23 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
     if s.model:
         body["model"] = s.model
     return body, names, fix
+
+
+# Name「…」 with nothing after the closing bracket: a speaker label. そう言って「はい」と
+# 答えた。 is narration (text follows 」) and gets no label.
+_SPEAKER_RE = re.compile(r"^\s*([^\s「『」』。、！？!?…]{1,12})\s*([「『]).*([」』])\s*$", re.S)
+
+
+def speaker_note(line: str) -> str:
+    """Say per line whether it has a speaker name, so none gets invented.
+
+    With only the general rule, Gemma 4 prefixed a line with no speaker
+    (熊取さん、護衛お願いね。) with the protagonist's name from the character list.
+    """
+    m = _SPEAKER_RE.match(line)
+    if m and line.count("「") + line.count("『") == 1:
+        return f'# This line\nIt starts with the speaker name {m.group(1)}: write it as Name: "…".'
+    return "# This line\nIt has no speaker name. Do not add one."
 
 
 def system_base(s: Settings) -> str:
