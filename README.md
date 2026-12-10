@@ -112,6 +112,7 @@ vgp list                     # cached VNs
 | `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: PLaMo 3 Translate. `hymt`: Tencent Hy-MT3. `index`: bilibili Index-Translate (see below) |
 | `--target-lang` | `en` | target language for the `plamo`/`hymt`/`index` formats |
 | `--honorifics` | `keep` | `keep`: -san/-chan and onii-chan/senpai stay in romaji. `english`: natural English instead (灯ちゃん → Akari, お兄ちゃん → big brother). Works in every format, also for `vgp show` |
+| `--speaker` | `given` | how speaker names are shown: `given` (Kaori), `source` (as the game writes it), `full` (Fukamachi Kaori), `none` (dialogue only). See below |
 | `--reasoning` | `auto` | `off`: ask thinking models (Gemma 4, Qwen, ...) to answer without thinking first. `keep`: pass the client's settings through. `auto`: `off` for local/LAN backends, `keep` for cloud APIs |
 | `--fix-pronouns` | off | swap he/she in replies when the line's named characters share one gender (see PLaMo section) |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
@@ -187,9 +188,24 @@ bash scripts/vn-test.sh
 
 `--memory 0` stops characters from one test line leaking into the next. If several models are loaded, choose one with `MODEL=<id> bash scripts/vn-test.sh`.
 
-## Name and text in separate hooks
+## Speaker names (`--speaker`)
 
-Some games send the speaker name and the dialogue as two hooks. Luna joins them with a line break, in the order you selected the hooks, so the line arrives as `「今日の朝食は…」` + `【深町 かおり】`. The proxy merges that into `深町かおり「今日の朝食は…」` before translating, in every format. PLaMo then answers `Fukamachi Kaori: "For breakfast today…"` instead of repeating the two-line layout. A line counts as a name when it is a bracketed name (【…】, 〔…〕, […]) or exactly a character name from VNDB.
+The proxy finds the speaker itself and writes the name in front of the translation, so every model and every line shows it the same way. It recognises:
+
+- one line: `深町かおり「…」`
+- a separate name hook, before or after the text (Luna joins hooks with a line break): `「…」` + `【深町 かおり】`
+- dialogue the game breaks over several lines: `「うん。…って` + `思っていたの」` + `【深町 かおり】`
+
+Only the dialogue goes to the model, with a note saying who speaks, so it still gets the voice and pronouns right. Then the proxy adds the label:
+
+| `--speaker` | 【深町 かおり】「…」 |
+|---|---|
+| `given` (default) | Kaori: "…" |
+| `source` | Fukamachi Kaori: "…" (as the game writes it; 【かおり】 gives Kaori) |
+| `full` | Fukamachi Kaori: "…" |
+| `none` | "…" (use when the game already shows its name box) |
+
+A name counts when it is in brackets (【…】, 〔…〕, […]) or is exactly a character name from VNDB. 【？？？】 becomes `???:`. Names that aren't in VNDB (店員, クラスメイト) are left to the model, which translates them. Narration such as そう言って「はい」と答えた。 is never treated as a speaker line. With `--speaker` active, streamed replies arrive in one piece (a line takes well under a second).
 
 ## Custom terms
 

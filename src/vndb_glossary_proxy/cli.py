@@ -115,6 +115,7 @@ def cmd_serve(args) -> int:
         fix_pronouns=args.fix_pronouns,
         reasoning=args.reasoning,
         honorifics=args.honorifics,
+        speaker=args.speaker,
         spoilers=args.spoilers,
         memory=args.memory,
         traits=not args.no_traits,
@@ -186,6 +187,13 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="swap he/she in replies when the line's only named characters share a gender "
         "(for models that ignore gender hints, e.g. PLaMo). Disables live streaming.",
+    )
+    s.add_argument(
+        "--speaker",
+        choices=("given", "source", "full", "none"),
+        default="given",
+        help="how speaker names are shown, e.g. for 【深町 悟】: given (default) Satoru, "
+        "source as the game writes it, full Fukamachi Satoru, none: dialogue only",
     )
     s.add_argument(
         "--reasoning",

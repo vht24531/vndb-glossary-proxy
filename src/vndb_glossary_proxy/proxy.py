@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from . import instruct, plamo, pronouns, vndb
+from . import instruct, plamo, pronouns, speaker, vndb
 from .glossary import Glossary, address_pairs, render_selection, with_address_pairs
 from .prompt import base_prompt, build_system_prompt
 from .store import Store
@@ -39,6 +39,22 @@ CONTEXT_USER_MESSAGES = 4  # how many recent user turns to scan for names
 
 
 @dataclass
+class Post:
+    """What to do with the model's reply before it goes back to the client."""
+
+    gender: str | None = None  # pronoun fix 'm'/'f'
+    speaker: speaker.Speaker | None = None  # put this speaker's label in front
+    mode: str = "given"
+
+    def __bool__(self) -> bool:
+        return bool(self.gender or self.speaker)
+
+    def apply(self, text: str) -> str:
+        text = pronouns.apply_fix(text, self.gender) if self.gender else text
+        return speaker.finish(text, self.speaker, self.mode) if self.speaker else text
+
+
+@dataclass
 class Settings:
     upstream: str = "http://127.0.0.1:1234/v1"
     api_key: str | None = None
@@ -48,6 +64,7 @@ class Settings:
     target_lang: str = "en"
     fix_pronouns: bool = False  # rewrite he/she in replies (see pronouns.py)
     honorifics: str = "keep"  # keep: -chan, onii-chan in romaji | english: natural English
+    speaker: str = "given"  # given | source | full | none: how the proxy writes speaker names
     reasoning: str = "auto"  # off | keep | auto (off for local backends, keep for cloud APIs)
     spoilers: int = 0
     memory: int = 5
@@ -107,26 +124,27 @@ def _select(state: State, user_turns: list[str]):
     return sel
 
 
-def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], str | None]:
+def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], Post]:
     """Turn a chat request into a single PFML3 prompt for PLaMo 3 Translate."""
     s = state.settings
     history, current = plamo.split_turns(body["messages"], message_text)
+    post = Post(mode=s.speaker, speaker=find_speaker(state, current))
+    send = post.speaker.dialogue if post.speaker else current
     pairs: list[tuple[str, str]] = []
     context = ""
     names: list[str] = []
-    fix = None
     if state.glossary is not None and current and s.fix_pronouns:
-        fix, why = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
-        log.debug("pronoun fix: %s (%s)", fix, why)
+        post.gender, why = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
+        log.debug("pronoun fix: %s (%s)", post.gender, why)
     if state.glossary is not None and current:
         turns = [src for src, _ in history] + [current]
         sel = _select(state, turns)
-        pairs = plamo.glossary_pairs(state.glossary, sel, current)
+        pairs = plamo.glossary_pairs(state.glossary, sel, send)
         if s.traits:
             context = plamo.context_text(sel)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
-    pairs = with_address_pairs(pairs, current, s.honorifics)
-    prompt = plamo.build_prompt(history, current, pairs, context, target_lang=s.target_lang)
+    pairs = with_address_pairs(pairs, send, s.honorifics)
+    prompt = plamo.build_prompt(history, send, pairs, context, target_lang=s.target_lang)
     body = dict(body)
     body["messages"] = [{"role": "user", "content": prompt}]
     stop = body.get("stop")
@@ -134,16 +152,17 @@ def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], str |
     body["stop"] = stop + [t for t in plamo.STOP if t not in stop]
     if s.model:
         body["model"] = s.model
-    return body, names, fix
+    return body, names, post
 
 
-def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], str | None]:
+def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], Post]:
     """One user message in Hy-MT3's / Index-Translate's trained template."""
     s = state.settings
     history, current = plamo.split_turns(body["messages"], message_text)
+    post = Post(mode=s.speaker, speaker=find_speaker(state, current))
+    send = post.speaker.dialogue if post.speaker else current
     sel = None
     names: list[str] = []
-    fix = None
     if state.glossary is not None and current:
         turns = [src for src, _ in history] + [current]
         sel = _select(state, turns)
@@ -151,12 +170,14 @@ def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], st
         # makes small translation models pick his pronoun for everyone.
         named_text = "\n".join(turns[-CONTEXT_USER_MESSAGES:])
         named = {c.id for c in state.glossary.match(named_text).characters}
+        if post.speaker and post.speaker.character:
+            named.add(post.speaker.character.id)
         sel.characters = [c for c in sel.characters if c.id in named]
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
         if s.fix_pronouns:
-            fix, _ = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
+            post.gender, _ = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
     prompt = instruct.build_prompt(
-        s.format, state.glossary, sel, current, history, s.target_lang, s.traits, s.honorifics
+        s.format, state.glossary, sel, send, history, s.target_lang, s.traits, s.honorifics
     )
     body = dict(body)
     body["messages"] = [{"role": "user", "content": prompt}]
@@ -165,15 +186,15 @@ def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], st
         body = disable_thinking(body)
     if s.model:
         body["model"] = s.model
-    return body, names, fix
+    return body, names, post
 
 
-def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]:
-    """Return (request body with our prompt, matched names, pronoun fix 'm'/'f'/None)."""
+def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], Post]:
+    """Return (request body with our prompt, matched names, what to do with the reply)."""
     s = state.settings
     messages = body.get("messages")
     if not isinstance(messages, list):
-        return body, [], None
+        return body, [], Post()
     body = merge_name_lines(body, state.glossary)
     messages = body["messages"]
     if s.format == "plamo":
@@ -190,15 +211,22 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         sel = _select(state, user_turns)
         block = render_selection(sel, s.traits)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
-    newest = next((message_text(m) for m in reversed(rest) if m.get("role") == "user"), "")
-    block = "\n\n".join(p for p in (block, address_block(state, newest), speaker_note(newest)) if p)
+    last = max((i for i, m in enumerate(rest) if m.get("role") == "user"), default=None)
+    newest = message_text(rest[last]) if last is not None else ""
+    post = Post(mode=s.speaker, speaker=find_speaker(state, newest))
+    send = post.speaker.dialogue if post.speaker else newest
+    block = "\n\n".join(
+        p for p in (block, address_block(state, send), speaker_note(newest, post.speaker)) if p
+    )
 
-    fix = None
     if state.glossary is not None and s.fix_pronouns:
         turns = [message_text(m) for m in rest if m.get("role") == "user"]
         if turns:
-            fix, _ = pronouns.plan_fix(state.glossary, turns[-1], turns[:-1])
+            post.gender, _ = pronouns.plan_fix(state.glossary, turns[-1], turns[:-1])
 
+    if post.speaker and last is not None:
+        rest = list(rest)
+        rest[last] = {**rest[last], "content": send}
     system = build_system_prompt(system_base(s), block, client_system or None, s.mode)
     body = dict(body)
     body["messages"] = [{"role": "system", "content": system}] + rest
@@ -206,80 +234,48 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         body = disable_thinking(body)
     if s.model:
         body["model"] = s.model
-    return body, names, fix
-
-
-# Name「…」 with nothing after the closing bracket: a speaker label. そう言って「はい」と
-# 答えた。 is narration (text follows 」) and gets no label.
-_SPEAKER_RE = re.compile(r"^\s*([^\s「『」』。、！？!?…]{1,12})\s*([「『]).*([」』])\s*$", re.S)
-
-# A whole line that is only a bracketed name: 【深町 かおり】, 〔悟〕, [Kaori].
-_NAME_LINE_RE = re.compile(
-    r"^\s*[【〔［\[]\s*([^【】〔〕［］\[\]「」『』。、！？!?…\n]{1,16}?)\s*[】〕］\]]\s*$"
-)
-
-
-def name_of(line: str, glossary: Glossary | None = None) -> str | None:
-    """The speaker name if `line` is nothing but a name, else None.
-
-    Bracketed names always count. A bare line counts only when it is exactly a
-    known character name form (深町かおり), so ordinary one-word lines stay text.
-    """
-    m = _NAME_LINE_RE.match(line)
-    if m:
-        return "".join(m.group(1).split())
-    flat = "".join(line.split())
-    if glossary is not None and 0 < len(flat) <= 12:
-        if any(t.ja == flat for t in glossary.terms):
-            return flat
-    return None
-
-
-def merge_name_line(text: str, glossary: Glossary | None = None) -> str:
-    """Join a name hook and a text hook into one speaker line.
-
-    Games that send the name and the dialogue as separate hooks reach us as two
-    lines joined by Luna (in the order the hooks were selected), e.g.
-    「今日の朝食は…」\\n【深町 かおり】. Turn that into 深町かおり「今日の朝食は…」
-    so every format sees an ordinary Name「…」 line.
-    """
-    lines = [ln for ln in text.split("\n") if ln.strip()]
-    if len(lines) != 2:
-        return text
-    for name_i, text_i in ((1, 0), (0, 1)):
-        name = name_of(lines[name_i], glossary)
-        if name and name_of(lines[text_i], glossary) is None:
-            said = lines[text_i].strip()
-            if not said.startswith(("「", "『")):
-                said = f"「{said}」"
-            return f"{name}{said}"
-    return text
+    return body, names, post
 
 
 def merge_name_lines(body: dict, glossary: Glossary | None) -> dict:
-    """merge_name_line() on every user message (history too)."""
+    """Every user message (history too) as one Name「…」 line when it has a speaker."""
     msgs = body.get("messages")
     if not isinstance(msgs, list):
         return body
     out = []
     for m in msgs:
         if m.get("role") == "user" and isinstance(m.get("content"), str):
-            merged = merge_name_line(m["content"], glossary)
-            if merged != m["content"]:
-                m = {**m, "content": merged}
+            one = speaker.merged(m["content"], glossary)
+            if one != m["content"]:
+                m = {**m, "content": one}
         out.append(m)
     return {**body, "messages": out}
 
 
-def speaker_note(line: str) -> str:
-    """Say per line whether it has a speaker name, so none gets invented.
+def find_speaker(state: State, newest: str) -> speaker.Speaker | None:
+    """Speaker of the newest line, when the proxy will write the label itself."""
+    mode = state.settings.speaker
+    sp = speaker.parse(newest, state.glossary, mode)
+    if sp is None or not (sp.known or mode == "none"):
+        return None  # no speaker, or a name we can't render (店員): the model writes it
+    return sp
 
-    With only the general rule, Gemma 4 prefixed a line with no speaker
+
+def speaker_note(line: str, sp: speaker.Speaker | None = None) -> str:
+    """Tell the model per line who speaks, so it neither invents nor drops names.
+
+    With only a general rule, Gemma 4 prefixed a line with no speaker
     (熊取さん、護衛お願いね。) with the protagonist's name from the character list.
     """
-    m = _SPEAKER_RE.match(line)
-    if m and line.count("「") + line.count("『") == 1:
-        return f'# This line\nIt starts with the speaker name {m.group(1)}: write it as Name: "…".'
+    if sp is not None:
+        who = sp.name_ja + (f" ({sp.character.name})" if sp.character else "")
+        return (
+            f"# This line\nSpoken by {who}. Translate only the dialogue in quotes; "
+            "do not write the speaker's name."
+        )
+    found = speaker.split(line)
+    if found:
+        return f'# This line\nIt starts with the speaker name {found[0]}: write it as Name: "…".'
     if "「" not in line and "『" not in line:
         return "# This line\nIt has no speaker name and no 「」: reply without quotation marks."
     return "# This line\nIt has no speaker name. Do not add one."
@@ -364,7 +360,7 @@ SESSION = web.AppKey("session", aiohttp.ClientSession)
 
 
 async def _forward(
-    request: web.Request, path: str, data: bytes | None, fix: str | None = None
+    request: web.Request, path: str, data: bytes | None, post: Post | None = None
 ) -> web.StreamResponse:
     state, session = request.app[STATE], request.app[SESSION]
     url = state.settings.upstream.rstrip("/") + path
@@ -379,12 +375,12 @@ async def _forward(
         return web.json_response(
             {"error": {"message": f"upstream unreachable: {e}", "type": "proxy_error"}}, status=502
         )
-    if fix and up.status == 200:
+    if post and up.status == 200:
         try:
             raw = await up.read()
         finally:
             up.release()
-        fixed = fix_response(raw, fix, up.headers.get("Content-Type", ""))
+        fixed = fix_response(raw, post, up.headers.get("Content-Type", ""))
         return web.Response(status=200, body=fixed, headers=response_headers(up))
     resp = web.StreamResponse(status=up.status, headers=response_headers(up))
     try:
@@ -402,8 +398,10 @@ async def _forward(
     return resp
 
 
-def fix_response(raw: bytes, gender: str, content_type: str) -> bytes:
-    """Apply the pronoun fix to a complete chat completion (JSON or SSE)."""
+def fix_response(raw: bytes, post: Post | str, content_type: str) -> bytes:
+    """Apply the pronoun fix / speaker label to a complete chat completion (JSON or SSE)."""
+    if isinstance(post, str):
+        post = Post(gender=post)
     text = raw.decode("utf-8", "replace")
     if "text/event-stream" in content_type or text.lstrip().startswith("data:"):
         events = []
@@ -422,7 +420,7 @@ def fix_response(raw: bytes, gender: str, content_type: str) -> bytes:
             for ch in obj.get("choices") or []:
                 full += (ch.get("delta") or {}).get("content") or ""
             parsed.append(obj)
-        new = pronouns.apply_fix(full, gender)
+        new = post.apply(full)
         if new == full:
             return raw
         out, placed = [], False
@@ -443,7 +441,7 @@ def fix_response(raw: bytes, gender: str, content_type: str) -> bytes:
     for ch in obj.get("choices") or []:
         msg = ch.get("message") or {}
         if isinstance(msg.get("content"), str):
-            msg["content"] = pronouns.apply_fix(msg["content"], gender)
+            msg["content"] = post.apply(msg["content"])
     return json.dumps(obj, ensure_ascii=False).encode("utf-8")
 
 
@@ -456,19 +454,20 @@ async def handle_chat(request: web.Request) -> web.StreamResponse:
         return web.json_response({"error": {"message": "invalid JSON"}}, status=400)
     state.stats["requests"] += 1
     t0 = time.monotonic()
-    body, names, fix = rewrite_body(body, state)
+    body, names, post = rewrite_body(body, state)
     if state.glossary is not None:
         state.stats["injected"] += 1
     log.info(
-        "chat -> %s | glossary: %s%s",
+        "chat -> %s | glossary: %s%s%s",
         body.get("model", "?"),
         ", ".join(names) if names else "-",
-        f" | pronouns: {'she' if fix == 'f' else 'he'}" if fix else "",
+        f" | pronouns: {'she' if post.gender == 'f' else 'he'}" if post.gender else "",
+        f" | speaker: {post.speaker.label or '-'}" if post.speaker else "",
     )
     if state.settings.debug:
         log.debug("request body:\n%s", json.dumps(body, ensure_ascii=False, indent=2))
     resp = await _forward(
-        request, "/chat/completions", json.dumps(body, ensure_ascii=False).encode("utf-8"), fix
+        request, "/chat/completions", json.dumps(body, ensure_ascii=False).encode("utf-8"), post
     )
     log.debug("done in %.2fs", time.monotonic() - t0)
     return resp
@@ -496,6 +495,7 @@ def _status(state: State) -> dict:
         "fix_pronouns": s.fix_pronouns,
         "reasoning": s.reasoning,
         "honorifics": s.honorifics,
+        "speaker": s.speaker,
         "spoilers": s.spoilers,
         **state.stats,
     }
