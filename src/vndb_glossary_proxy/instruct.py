@@ -18,7 +18,7 @@ Both work through /v1/chat/completions (LM Studio, llama.cpp, Ollama).
 
 from __future__ import annotations
 
-from .glossary import Glossary, Selection
+from .glossary import Glossary, Selection, with_address_pairs
 from .plamo import glossary_pairs
 
 FORMATS = ("hymt", "index")
@@ -58,73 +58,26 @@ LANG_ZH = {
     "th": "泰语",
 }
 
-# Name + honorific as one glossary entry, so 灯ちゃん comes out "Akari-chan",
-# not "Akari" (both models drop the honorific when only 灯 → Akari is given).
-HONORIFIC_EN = {
-    "さん": "san",
-    "ちゃん": "chan",
-    "くん": "kun",
-    "君": "kun",
-    "様": "sama",
-    "さま": "sama",
-    "先輩": "senpai",
-    "せんぱい": "senpai",
-    "先生": "sensei",
-    "せんせい": "sensei",
-    "殿": "dono",
-    "どの": "dono",
-    "たん": "tan",
-}
-
-# Kinship words VN translations usually keep in romaji. Added to the glossary
-# only when the line contains them (Hy-MT3 ignores style notes, but follows
-# terminology).
-KINSHIP = {
-    "お兄ちゃん": "Onii-chan",
-    "お兄さん": "Onii-san",
-    "お兄様": "Onii-sama",
-    "お姉ちゃん": "Onee-chan",
-    "お姉さん": "Onee-san",
-    "お姉様": "Onee-sama",
-    "兄さん": "Nii-san",
-    "姉さん": "Nee-san",
-    "先輩": "Senpai",
-}
-
 GENDER_EN = {"m": "male, he/him", "f": "female, she/her", "o": "non-binary, they/them"}
 GENDER_ZH = {"m": "男性，用 he/him", "f": "女性，用 she/her", "o": "非二元性别，用 they/them"}
 
 HISTORY_LINES = 3  # previous source/translation pairs shown as background
 
-INDEX_STYLE_NOTES = [
-    "这是视觉小说的台词或旁白，译文要自然，保留每个角色的说话风格与语气（傲娇、粗鲁、礼貌、可爱等）",
-    "保留日语敬称和称谓的罗马音（-san、-chan、-kun、-sama、senpai、onii-chan），"
+INDEX_VOICE_NOTE = (
+    "这是视觉小说的台词或旁白，译文要自然，保留每个角色的说话风格与语气（傲娇、粗鲁、礼貌、可爱等）"
+)
+INDEX_HONORIFIC_NOTES = {
+    "keep": "保留日语敬称和称谓的罗马音（-san、-chan、-kun、-sama、senpai、onii-chan），"
     "不要译成 Mr./Ms. 或 big brother",
-]
+    "english": "不要保留日语敬称（-san、-chan、-kun 等），称谓译成自然的英语（如 big brother）",
+}
 
 
-def term_pairs(glossary: Glossary, sel: Selection, current: str) -> list[tuple[str, str]]:
+def term_pairs(
+    glossary: Glossary, sel: Selection, current: str, honorifics: str = "keep"
+) -> list[tuple[str, str]]:
     """Glossary pairs for the line: names, name+honorific forms, kinship words."""
-    pairs = dict(glossary_pairs(glossary, sel, current))
-    extra: dict[str, str] = {}
-    for ja, en in pairs.items():
-        for hon, rom in HONORIFIC_EN.items():
-            if ja + hon in current and not glossary_is_word(ja, hon, current):
-                extra[ja + hon] = f"{en}-{rom}"
-    for ja, en in KINSHIP.items():
-        if ja in current:
-            extra[ja] = en
-    # Longer forms first, so the model sees 灯ちゃん before 灯.
-    merged = {**extra, **{k: v for k, v in pairs.items() if k not in extra}}
-    return sorted(merged.items(), key=lambda kv: -len(kv[0]))
-
-
-def glossary_is_word(ja: str, hon: str, text: str) -> bool:
-    """お姫様: an honorific prefix makes a one-kanji name an ordinary word."""
-    if len(ja) != 1:
-        return False
-    i = text.find(ja + hon)
-    return i > 0 and text[i - 1] in "おご御"
+    return with_address_pairs(glossary_pairs(glossary, sel, current), current, honorifics)
 
 
 def people(sel: Selection, gender_map: dict[str, str]) -> list[str]:
@@ -175,7 +128,7 @@ def build_index(
     characters: list[str],
     history: list[tuple[str, str]],
     target_lang: str = "en",
-    style_notes: bool = True,
+    honorifics: str = "keep",
 ) -> str:
     lang = LANG_ZH.get(target_lang.lower(), target_lang)
     cons = []
@@ -186,8 +139,8 @@ def build_index(
     if history:
         prev = " / ".join(f"{s}（{t}）" for s, t in history[-HISTORY_LINES:])
         cons.append(f"【注意】上文：{prev}")
-    if style_notes:
-        cons.extend(f"【注意】{n}" for n in INDEX_STYLE_NOTES)
+    cons.append(f"【注意】{INDEX_VOICE_NOTE}")
+    cons.append(f"【注意】{INDEX_HONORIFIC_NOTES[honorifics]}")
     if not cons:
         return f"请将以下日语文本翻译为{lang}，直接输出翻译结果，不要进行任何解释。\n\n{current}"
     return (
@@ -207,15 +160,16 @@ def build_prompt(
     history: list[tuple[str, str]],
     target_lang: str = "en",
     traits: bool = True,
+    honorifics: str = "keep",
 ) -> str:
     pairs: list[tuple[str, str]] = []
     chars: list[str] = []
     if glossary is not None and sel is not None:
-        pairs = term_pairs(glossary, sel, current)
+        pairs = term_pairs(glossary, sel, current, honorifics)
         if traits:
             chars = people(sel, GENDER_ZH if fmt == "index" else GENDER_EN)
     else:
-        pairs = [(ja, en) for ja, en in KINSHIP.items() if ja in current]
+        pairs = with_address_pairs([], current, honorifics)
     if fmt == "hymt":
         return build_hymt(current, pairs, chars, history, target_lang)
-    return build_index(current, pairs, chars, history, target_lang)
+    return build_index(current, pairs, chars, history, target_lang, honorifics)

@@ -194,6 +194,81 @@ class Glossary:
         self._recent.clear()
 
 
+# ------------------------------------------------------------ address terms
+
+# Name + honorific as one glossary entry, so 灯ちゃん comes out "Akari-chan",
+# not "Akari" (translation models drop the honorific when only 灯 → Akari is given).
+HONORIFIC_EN = {
+    "さん": "san",
+    "ちゃん": "chan",
+    "くん": "kun",
+    "君": "kun",
+    "様": "sama",
+    "さま": "sama",
+    "先輩": "senpai",
+    "せんぱい": "senpai",
+    "先生": "sensei",
+    "せんせい": "sensei",
+    "殿": "dono",
+    "どの": "dono",
+    "たん": "tan",
+}
+
+# Kinship and address words: romaji (--honorifics keep) or English (english).
+# Translation-only models follow glossaries but ignore style notes, so this is
+# how they get either choice.
+KINSHIP = {
+    "お兄ちゃん": ("Onii-chan", "big brother"),
+    "お兄さん": ("Onii-san", "big brother"),
+    "お兄様": ("Onii-sama", "brother"),
+    "お姉ちゃん": ("Onee-chan", "big sis"),
+    "お姉さん": ("Onee-san", "big sister"),
+    "お姉様": ("Onee-sama", "sister"),
+    "兄さん": ("Nii-san", "brother"),
+    "姉さん": ("Nee-san", "sister"),
+    "先輩": ("Senpai", None),  # no good English word; left to the model
+}
+
+
+def honorific_word(ja: str, hon: str, text: str) -> bool:
+    """お姫様: an honorific prefix makes a one-kanji name an ordinary word."""
+    if len(ja) != 1:
+        return False
+    i = text.find(ja + hon)
+    return i > 0 and text[i - 1] in "おご御"
+
+
+def address_pairs(
+    name_pairs: dict[str, str], current: str, honorifics: str = "keep"
+) -> dict[str, str]:
+    """Extra (ja, en) glossary pairs for the address terms in `current`.
+
+    keep:    灯ちゃん → Akari-chan, お兄ちゃん → Onii-chan
+    english: 灯ちゃん → Akari,      お兄ちゃん → big brother
+    """
+    extra: dict[str, str] = {}
+    for ja, en in name_pairs.items():
+        for hon, rom in HONORIFIC_EN.items():
+            if ja + hon in current and not honorific_word(ja, hon, current):
+                extra[ja + hon] = f"{en}-{rom}" if honorifics == "keep" else en
+    for ja, (romaji, english) in KINSHIP.items():
+        if ja in current:
+            en = romaji if honorifics == "keep" else english
+            if en:
+                extra[ja] = en
+    return extra
+
+
+def with_address_pairs(
+    name_pairs: list[tuple[str, str]], current: str, honorifics: str = "keep"
+) -> list[tuple[str, str]]:
+    """Name pairs + address pairs, longest Japanese first (灯ちゃん before 灯)."""
+    pairs = dict(name_pairs)
+    extra = address_pairs(pairs, current, honorifics)
+    merged = {**extra, **{k: v for k, v in pairs.items() if k not in extra}}
+    return sorted(merged.items(), key=lambda kv: -len(kv[0]))
+
+
 # ------------------------------------------------------------ rendering
 
 MAX_PERSONALITY = 6

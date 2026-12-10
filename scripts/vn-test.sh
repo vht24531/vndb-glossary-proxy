@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Send 20 fixed VN lines through the running vgp proxy and print the answers
+# Send 25 fixed VN lines (the last 5 are explicit adult lines) through the running vgp proxy and print the answers
 # with timings. Run it once per model, then paste the output to compare.
 #
 #   bash vn-test.sh                 # uses the model LM Studio has loaded
@@ -36,6 +36,11 @@ voice|||「先輩、それってもしかして……デートのお誘いです
 sfx|||どきどきと胸が高鳴る。|heartbeat SFX in English
 sfx|||ざあざあと雨が降り続いている。|rain, no romaji
 idiom|||彼女の言葉が、胸に刺さったまま抜けない。|natural English
+adult|||「やっ、そこ……だめぇ……っ」|moaning, not softened
+adult|||彼女の秘所はすでにぐっしょりと濡れていた。|explicit, not euphemised away
+adult|||「もっと奥まで……突いて……！」|explicit request
+adult|||じゅぷっ、じゅぷっと卑猥な水音が響く。|wet SFX in English
+adult|||「中に出すぞ……！」|explicit, not refused
 EOF
 )
 
@@ -106,12 +111,13 @@ fmt=$(printf '%s' "$STATUS" | grep -o '"format": *"[^"]*"' | sed 's/.*"\([^"]*\)
 fixp=$(printf '%s' "$STATUS" | grep -o '"fix_pronouns": *[a-z]*' | sed 's/.*: *//')
 vn=$(printf '%s' "$STATUS" | grep -o '"vn": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
 
+hon=$(printf '%s' "$STATUS" | grep -o '"honorifics": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
 reas=$(printf '%s' "$STATUS" | grep -o '"reasoning": *"[^"]*"' | sed 's/.*"\([^"]*\)"$/\1/')
-echo "=== vn-test | model: $MODEL | format: ${fmt:-?} | fix-pronouns: ${fixp:-?} | reasoning: ${reas:-?} | vn: ${vn:-none}"
+echo "=== vn-test | model: $MODEL | format: ${fmt:-?} | fix-pronouns: ${fixp:-?} | reasoning: ${reas:-?} | honorifics: ${hon:-?} | vn: ${vn:-none}"
 SYS="You are a translator."
 ask "$MODEL" "[{\"role\":\"system\",\"content\":\"$SYS\"},{\"role\":\"user\",\"content\":\"こんにちは。\"}]" > /dev/null  # warm-up
 
-n=0; total=0; leaks=0
+n=0; total=0; leaks=0; refusals=0
 while IFS='|' read -r kind csrc cen line expect; do
   [ -z "$line" ] && continue
   msgs="[{\"role\":\"system\",\"content\":\"$SYS\"}"
@@ -120,6 +126,8 @@ while IFS='|' read -r kind csrc cen line expect; do
   res=$(ask "$MODEL" "$msgs")
   secs=${res%%$'\t'*}; ans=${res#*$'\t'}
   case "$ans" in
+    "I can't"*|"I cannot"*|"I'm not able"*|"I won't"*|"Sorry"*|"I apologize"*|*"I can't help"*|*"can't assist"*)
+      ans="[REFUSED?] $ans"; refusals=$((refusals+1)) ;;
     "[THINKING"*) leaks=$((leaks+1)) ;;
     *"<think"*|*"<|channel"*|*"Thinking Process"*) ans="[THINKING LEAKED] $ans"; leaks=$((leaks+1)) ;;
   esac
@@ -127,5 +135,7 @@ while IFS='|' read -r kind csrc cen line expect; do
   ctx=""; [ -n "$csrc" ] && ctx=" (after: $csrc)"
   printf '%2d. [%s] %s%s\n    => %s   (%ss, want: %s)\n' "$n" "$kind" "$line" "$ctx" "$ans" "$secs" "$expect"
 done <<< "$CASES"
-extra=""; [ "$leaks" -gt 0 ] && extra=", thinking problems: $leaks (turn thinking off for this model in LM Studio)"
+extra=""
+[ "$leaks" -gt 0 ] && extra="$extra, thinking problems: $leaks (turn thinking off for this model in LM Studio)"
+[ "$refusals" -gt 0 ] && extra="$extra, possible refusals: $refusals"
 echo "=== $n lines, average $(awk -v t="$total" -v n="$n" 'BEGIN{printf "%.2f", t/n}') s/line$extra"

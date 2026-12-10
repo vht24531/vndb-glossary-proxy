@@ -211,3 +211,30 @@ def test_is_local():
         assert is_local(url)
     for url in ("https://api.deepseek.com/v1", "https://openrouter.ai/api/v1"):
         assert not is_local(url)
+
+
+async def test_plamo_glossary_has_kinship_terms(make_client, upstream):
+    client = await make_client("v48121", format="plamo", memory=0)
+    await client.post("/v1/chat/completions", json=chat_body("「お兄ちゃん、灯ちゃんは？」"))
+    prompt = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert "<|plamo:index|>お兄ちゃん<|plamo:item|>Onii-chan" in prompt
+    assert "<|plamo:index|>灯ちゃん<|plamo:item|>Akari-chan" in prompt
+
+
+async def test_honorifics_english_openai(make_client, upstream):
+    client = await make_client("v48121", memory=0, honorifics="english")
+    await client.post("/v1/chat/completions", json=chat_body("「お兄ちゃん、灯ちゃんは？」"))
+    system = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert "Use natural English instead of Japanese address terms" in system
+    assert "- お兄ちゃん = big brother" in system
+    assert "- 灯ちゃん = Akari" in system
+    status = await (await client.get("/status")).json()
+    assert status["honorifics"] == "english"
+
+
+async def test_prompt_keeps_speaker_names(make_client, upstream):
+    client = await make_client("v48121", memory=0)
+    await client.post("/v1/chat/completions", json=chat_body("輝夜「うるさい」"))
+    system = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert 'keep it as Name: "…"' in system
+    assert "no speaker labels" not in system

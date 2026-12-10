@@ -9,13 +9,20 @@ import sys
 
 from . import __version__, vndb
 from .glossary import Glossary, render_selection
-from .prompt import BASE_PROMPT, build_system_prompt
+from .prompt import base_prompt, build_system_prompt
 from .store import Store
 
 FORMATS = ("openai", "plamo", "hymt", "index")
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--honorifics",
+        choices=("keep", "english"),
+        default="keep",
+        help="keep (default): -san/-chan and onii-chan/senpai stay in romaji. "
+        "english: natural English instead (Akari, big brother)",
+    )
     p.add_argument("--data-dir", help="where VN data is cached (env VGP_DATA_DIR)")
     p.add_argument(
         "--spoilers",
@@ -66,15 +73,20 @@ def cmd_show(args) -> int:
     if args.format == "plamo":
         from .proxy import preview_plamo
 
-        print(preview_plamo(g, args.text or "", not args.no_traits, "en"))
+        print(preview_plamo(g, args.text or "", not args.no_traits, "en", args.honorifics))
         return 0
     if args.format in ("hymt", "index"):
         from .proxy import preview_instruct
 
-        print(preview_instruct(args.format, g, args.text or "", not args.no_traits, "en"))
+        print(
+            preview_instruct(
+                args.format, g, args.text or "", not args.no_traits, "en", args.honorifics
+            )
+        )
         return 0
     block = render_selection(sel, not args.no_traits)
-    print(build_system_prompt(BASE_PROMPT, block) if args.full else (block or "(no matches)"))
+    full = build_system_prompt(base_prompt(args.honorifics), block)
+    print(full if args.full else (block or "(no matches)"))
     return 0
 
 
@@ -89,7 +101,7 @@ def cmd_serve(args) -> int:
         datefmt="%H:%M:%S",
     )
     logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
-    base = BASE_PROMPT
+    base = None
     if args.prompt_file:
         with open(args.prompt_file, encoding="utf-8") as f:
             base = f.read()
@@ -102,6 +114,7 @@ def cmd_serve(args) -> int:
         target_lang=args.target_lang,
         fix_pronouns=args.fix_pronouns,
         reasoning=args.reasoning,
+        honorifics=args.honorifics,
         spoilers=args.spoilers,
         memory=args.memory,
         traits=not args.no_traits,

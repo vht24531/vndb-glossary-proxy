@@ -102,3 +102,13 @@ async def test_instruct_preview(make_client):
     client = await make_client("v48121", format="hymt")
     r = await client.get("/preview", params={"text": "灯ちゃん"})
     assert "灯ちゃん translates to Akari-chan" in await r.text()
+
+
+def test_honorifics_english_glossary(chars):
+    g = g48121(chars)
+    line = "灯ちゃん、お兄ちゃんはどこ？"
+    pairs = dict(instruct.term_pairs(g, g.match(line), line, honorifics="english"))
+    assert pairs["灯ちゃん"] == "Akari"
+    assert pairs["お兄ちゃん"] == "big brother"
+    p = instruct.build_prompt("index", g, g.match(line), line, [], honorifics="english")
+    assert "不要保留日语敬称" in p and "不要译成 Mr./Ms." not in p

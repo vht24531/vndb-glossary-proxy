@@ -15,8 +15,8 @@ import aiohttp
 from aiohttp import web
 
 from . import instruct, plamo, pronouns, vndb
-from .glossary import Glossary, render_selection
-from .prompt import BASE_PROMPT, build_system_prompt
+from .glossary import Glossary, address_pairs, render_selection, with_address_pairs
+from .prompt import base_prompt, build_system_prompt
 from .store import Store
 
 log = logging.getLogger("vgp")
@@ -47,11 +47,12 @@ class Settings:
     format: str = "openai"  # openai | plamo | hymt | index
     target_lang: str = "en"
     fix_pronouns: bool = False  # rewrite he/she in replies (see pronouns.py)
+    honorifics: str = "keep"  # keep: -chan, onii-chan in romaji | english: natural English
     reasoning: str = "auto"  # off | keep | auto (off for local backends, keep for cloud APIs)
     spoilers: int = 0
     memory: int = 5
     traits: bool = True
-    base_prompt: str = BASE_PROMPT
+    base_prompt: str | None = None  # None: built-in prompt for the honorifics setting
     debug: bool = False
 
 
@@ -124,6 +125,7 @@ def rewrite_body_plamo(body: dict, state: State) -> tuple[dict, list[str], str |
         if s.traits:
             context = plamo.context_text(sel)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
+    pairs = with_address_pairs(pairs, current, s.honorifics)
     prompt = plamo.build_prompt(history, current, pairs, context, target_lang=s.target_lang)
     body = dict(body)
     body["messages"] = [{"role": "user", "content": prompt}]
@@ -154,7 +156,7 @@ def rewrite_body_instruct(body: dict, state: State) -> tuple[dict, list[str], st
         if s.fix_pronouns:
             fix, _ = pronouns.plan_fix(state.glossary, current, [src for src, _ in history])
     prompt = instruct.build_prompt(
-        s.format, state.glossary, sel, current, history, s.target_lang, s.traits
+        s.format, state.glossary, sel, current, history, s.target_lang, s.traits, s.honorifics
     )
     body = dict(body)
     body["messages"] = [{"role": "user", "content": prompt}]
@@ -186,6 +188,8 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         sel = _select(state, user_turns)
         block = render_selection(sel, s.traits)
         names = [c.name for c in sel.characters] + [t.ja for t in sel.custom]
+    newest = next((message_text(m) for m in reversed(rest) if m.get("role") == "user"), "")
+    block = "\n\n".join(p for p in (block, address_block(state, newest)) if p)
 
     fix = None
     if state.glossary is not None and s.fix_pronouns:
@@ -193,7 +197,7 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
         if turns:
             fix, _ = pronouns.plan_fix(state.glossary, turns[-1], turns[:-1])
 
-    system = build_system_prompt(s.base_prompt, block, client_system or None, s.mode)
+    system = build_system_prompt(system_base(s), block, client_system or None, s.mode)
     body = dict(body)
     body["messages"] = [{"role": "system", "content": system}] + rest
     if thinking_off(s):
@@ -201,6 +205,27 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
     if s.model:
         body["model"] = s.model
     return body, names, fix
+
+
+def system_base(s: Settings) -> str:
+    return s.base_prompt if s.base_prompt is not None else base_prompt(s.honorifics)
+
+
+def address_block(state: State, line: str) -> str:
+    """Name+honorific and kinship forms in the newest line, as explicit terms.
+
+    A general style rule alone isn't enough: in tests chat models kept
+    "Onii-chan" under --honorifics english until the line's terms were listed.
+    """
+    names: list[tuple[str, str]] = []
+    if state.glossary is not None:
+        names = plamo.glossary_pairs(state.glossary, state.glossary.match(line), line)
+    pairs = address_pairs(dict(names), line, state.settings.honorifics)
+    if not pairs:
+        return ""
+    return "# Address terms in this line\nTranslate them like this.\n" + "\n".join(
+        f"- {ja} = {en}" for ja, en in sorted(pairs.items(), key=lambda kv: -len(kv[0]))
+    )
 
 
 def is_local(url: str) -> bool:
@@ -392,6 +417,7 @@ def _status(state: State) -> dict:
         "format": s.format,
         "fix_pronouns": s.fix_pronouns,
         "reasoning": s.reasoning,
+        "honorifics": s.honorifics,
         "spoilers": s.spoilers,
         **state.stats,
     }
@@ -420,30 +446,44 @@ async def handle_preview(request: web.Request) -> web.Response:
     text = request.query.get("text", "")
     s = state.settings
     if s.format == "plamo":
-        prompt = preview_plamo(state.glossary, text, s.traits, s.target_lang)
+        prompt = preview_plamo(state.glossary, text, s.traits, s.target_lang, s.honorifics)
     elif s.format in instruct.FORMATS:
-        prompt = preview_instruct(s.format, state.glossary, text, s.traits, s.target_lang)
+        prompt = preview_instruct(
+            s.format, state.glossary, text, s.traits, s.target_lang, s.honorifics
+        )
     else:
         block = render_selection(state.glossary.match(text), s.traits) if state.glossary else ""
-        prompt = build_system_prompt(s.base_prompt, block, None, "replace")
+        prompt = build_system_prompt(system_base(s), block, None, "replace")
     return web.Response(text=prompt, content_type="text/plain", charset="utf-8")
 
 
-def preview_plamo(glossary: Glossary | None, text: str, traits: bool, target_lang: str) -> str:
+def preview_plamo(
+    glossary: Glossary | None,
+    text: str,
+    traits: bool,
+    target_lang: str,
+    honorifics: str = "keep",
+) -> str:
     pairs, context = [], ""
     if glossary is not None:
         sel = glossary.match(text)
         pairs = plamo.glossary_pairs(glossary, sel, text)
         context = plamo.context_text(sel) if traits else ""
+    pairs = with_address_pairs(pairs, text, honorifics)
     prompt = plamo.build_prompt([], text, pairs, context, target_lang=target_lang)
     return prompt.replace(plamo.TAG, "\n" + plamo.TAG).strip()
 
 
 def preview_instruct(
-    fmt: str, glossary: Glossary | None, text: str, traits: bool, target_lang: str
+    fmt: str,
+    glossary: Glossary | None,
+    text: str,
+    traits: bool,
+    target_lang: str,
+    honorifics: str = "keep",
 ) -> str:
     sel = glossary.match(text) if glossary is not None else None
-    return instruct.build_prompt(fmt, glossary, sel, text, [], target_lang, traits)
+    return instruct.build_prompt(fmt, glossary, sel, text, [], target_lang, traits, honorifics)
 
 
 def build_app(state: State) -> web.Application:

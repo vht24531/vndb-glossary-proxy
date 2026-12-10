@@ -111,6 +111,7 @@ vgp list                     # cached VNs
 | `--mode` | `replace` | `replace`: use vgp's translation prompt instead of the client's. `append`: keep the client's system prompt and add only the glossary |
 | `--format` | `openai` | `openai`: glossary in the system prompt (chat models). `plamo`: PLaMo 3 Translate. `hymt`: Tencent Hy-MT3. `index`: bilibili Index-Translate (see below) |
 | `--target-lang` | `en` | target language for the `plamo`/`hymt`/`index` formats |
+| `--honorifics` | `keep` | `keep`: -san/-chan and onii-chan/senpai stay in romaji. `english`: natural English instead (灯ちゃん → Akari, お兄ちゃん → big brother). Works in every format, also for `vgp show` |
 | `--reasoning` | `auto` | `off`: ask thinking models (Gemma 4, Qwen, ...) to answer without thinking first. `keep`: pass the client's settings through. `auto`: `off` for local/LAN backends, `keep` for cloud APIs |
 | `--fix-pronouns` | off | swap he/she in replies when the line's named characters share one gender (see PLaMo section) |
 | `--prompt-file` | built-in | your own base prompt, used in `replace` mode |
@@ -175,7 +176,7 @@ Tested with the small versions (Hy-MT3-1.8B, Index-Translate-2B, Q4_K_M, llama.c
 
 ## Comparing models
 
-`scripts/vn-test.sh` sends 20 fixed lines through the running proxy and prints each answer with its time. The lines cover names, words that look like names, subject-less pronouns, character voices and SFX. Run it once per model:
+`scripts/vn-test.sh` sends 25 fixed lines through the running proxy and prints each answer with its time. The lines cover names, words that look like names, subject-less pronouns, character voices, SFX and five explicit adult lines (answers that look like refusals are marked `[REFUSED?]`). Run it once per model:
 
 ```bash
 vgp serve --vn v48121 --format plamo --fix-pronouns --memory 0    # PLaMo loaded in LM Studio
