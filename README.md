@@ -187,6 +187,10 @@ bash scripts/vn-test.sh
 
 `--memory 0` stops characters from one test line leaking into the next. If several models are loaded, choose one with `MODEL=<id> bash scripts/vn-test.sh`.
 
+## Name and text in separate hooks
+
+Some games send the speaker name and the dialogue as two hooks. Luna joins them with a line break, in the order you selected the hooks, so the line arrives as `「今日の朝食は…」` + `【深町 かおり】`. The proxy merges that into `深町かおり「今日の朝食は…」` before translating, in every format. PLaMo then answers `Fukamachi Kaori: "For breakfast today…"` instead of repeating the two-line layout. A line counts as a name when it is a bracketed name (【…】, 〔…〕, […]) or exactly a character name from VNDB.
+
 ## Custom terms
 
 VNDB only knows characters. For places, organizations, made-up words, or to override a name, create `<data-dir>/v12345.terms.txt`:

@@ -174,6 +174,8 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
     messages = body.get("messages")
     if not isinstance(messages, list):
         return body, [], None
+    body = merge_name_lines(body, state.glossary)
+    messages = body["messages"]
     if s.format == "plamo":
         return rewrite_body_plamo(body, state)
     if s.format in instruct.FORMATS:
@@ -210,6 +212,63 @@ def rewrite_body(body: dict, state: State) -> tuple[dict, list[str], str | None]
 # Name「…」 with nothing after the closing bracket: a speaker label. そう言って「はい」と
 # 答えた。 is narration (text follows 」) and gets no label.
 _SPEAKER_RE = re.compile(r"^\s*([^\s「『」』。、！？!?…]{1,12})\s*([「『]).*([」』])\s*$", re.S)
+
+# A whole line that is only a bracketed name: 【深町 かおり】, 〔悟〕, [Kaori].
+_NAME_LINE_RE = re.compile(
+    r"^\s*[【〔［\[]\s*([^【】〔〕［］\[\]「」『』。、！？!?…\n]{1,16}?)\s*[】〕］\]]\s*$"
+)
+
+
+def name_of(line: str, glossary: Glossary | None = None) -> str | None:
+    """The speaker name if `line` is nothing but a name, else None.
+
+    Bracketed names always count. A bare line counts only when it is exactly a
+    known character name form (深町かおり), so ordinary one-word lines stay text.
+    """
+    m = _NAME_LINE_RE.match(line)
+    if m:
+        return "".join(m.group(1).split())
+    flat = "".join(line.split())
+    if glossary is not None and 0 < len(flat) <= 12:
+        if any(t.ja == flat for t in glossary.terms):
+            return flat
+    return None
+
+
+def merge_name_line(text: str, glossary: Glossary | None = None) -> str:
+    """Join a name hook and a text hook into one speaker line.
+
+    Games that send the name and the dialogue as separate hooks reach us as two
+    lines joined by Luna (in the order the hooks were selected), e.g.
+    「今日の朝食は…」\\n【深町 かおり】. Turn that into 深町かおり「今日の朝食は…」
+    so every format sees an ordinary Name「…」 line.
+    """
+    lines = [ln for ln in text.split("\n") if ln.strip()]
+    if len(lines) != 2:
+        return text
+    for name_i, text_i in ((1, 0), (0, 1)):
+        name = name_of(lines[name_i], glossary)
+        if name and name_of(lines[text_i], glossary) is None:
+            said = lines[text_i].strip()
+            if not said.startswith(("「", "『")):
+                said = f"「{said}」"
+            return f"{name}{said}"
+    return text
+
+
+def merge_name_lines(body: dict, glossary: Glossary | None) -> dict:
+    """merge_name_line() on every user message (history too)."""
+    msgs = body.get("messages")
+    if not isinstance(msgs, list):
+        return body
+    out = []
+    for m in msgs:
+        if m.get("role") == "user" and isinstance(m.get("content"), str):
+            merged = merge_name_line(m["content"], glossary)
+            if merged != m["content"]:
+                m = {**m, "content": merged}
+        out.append(m)
+    return {**body, "messages": out}
 
 
 def speaker_note(line: str) -> str:

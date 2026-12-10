@@ -263,3 +263,49 @@ def test_speaker_note(line, speaker):
         assert "no speaker name. Do not add one." in note
     else:
         assert "no speaker name and no 「」: reply without quotation marks." in note
+
+
+@pytest.mark.parametrize(
+    ("text", "merged"),
+    [
+        # Luna joins separate name/text hooks with \n, in hook selection order
+        (
+            "「今日の朝食は、悟くんが好きな焼き魚にしたわ」\n【深町 かおり】",
+            "深町かおり「今日の朝食は、悟くんが好きな焼き魚にしたわ」",
+        ),
+        (
+            "【深町 かおり】\n「今日の朝食は焼き魚にしたわ」",
+            "深町かおり「今日の朝食は焼き魚にしたわ」",
+        ),
+        ("今日の朝食は焼き魚にしたわ\n【かおり】", "かおり「今日の朝食は焼き魚にしたわ」"),
+        ("「おはよう」\n深町かおり", "深町かおり「おはよう」"),  # bare known name
+        ("「おはよう」\nおはよう", None),  # bare word that is no name: untouched
+        ("「おはよう」\n「元気？」", None),  # two dialogue lines
+        ("一行目\n二行目\n【かおり】", None),  # more than two lines
+        ("さつき「おはよう」", None),  # already one line
+    ],
+)
+def test_merge_name_line(glossary, text, merged):
+    from vndb_glossary_proxy.proxy import merge_name_line
+
+    assert merge_name_line(text, glossary("v11928")) == (merged or text)
+
+
+async def test_name_hook_merged_for_plamo(make_client, upstream):
+    client = await make_client("v11928", format="plamo", memory=0)
+    line = "「今日の朝食は、悟くんが好きな焼き魚にしたわ」\n【深町 かおり】"
+    await client.post("/v1/chat/completions", json=chat_body(line))
+    prompt = upstream.seen[-1]["body"]["messages"][0]["content"]
+    assert (
+        "<|plamo:msg|>深町かおり「今日の朝食は、悟くんが好きな焼き魚にしたわ」<|plamo:tag|>"
+        in prompt
+    )
+
+
+async def test_name_hook_merged_for_openai(make_client, upstream):
+    client = await make_client("v11928", memory=0)
+    line = "「今日の朝食は焼き魚にしたわ」\n【深町 かおり】"
+    await client.post("/v1/chat/completions", json=chat_body(line))
+    sent = upstream.seen[-1]["body"]["messages"]
+    assert sent[-1]["content"] == "深町かおり「今日の朝食は焼き魚にしたわ」"
+    assert "speaker name 深町かおり:" in sent[0]["content"]
